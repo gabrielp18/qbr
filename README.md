@@ -25,6 +25,8 @@
 
 ---
 
+<img align="right" width="150" alt="logo do qbr" src="assets/logo.jpg">
+
 O qbr é o pacote Python com as contas que eu repetia em quase todo estudo que publico sobre juros e crédito no Brasil. Antes dele, a função que baixa uma série do Banco Central estava copiada em 24 pastas minhas, cada cópia com um cuidado diferente, e o mesmo acontecia com o calendário de dias úteis e com o CDI acumulado. Juntei tudo aqui, com testes que conferem cada função contra números que já publiquei, de modo que um resultado do site e o pacote nunca discordam sem que um teste quebre.
 
 A versão 0.1 cobre as séries do Banco Central (SGS, Focus e PTAX), o calendário de dias úteis na base 252 e as contas do CDI.
