@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-escuro.svg">
-    <img alt="qbr, dados do Banco Central, dias úteis e CDI na base 252. Ao lado, o CDI ao ano de janeiro de 2000 a dezembro de 2026, com máxima de 26,3% em março de 2003 e mínima de 1,9% em setembro de 2020." src="assets/banner.svg" width="100%">
-  </picture>
+  <img alt="qbr, modelagem quantitativa e pesquisa algorítmica, com gráficos de mercado e equações numa mesa de operações" src="assets/banner.jpg" width="100%">
 </p>
 
 <p align="center">
@@ -140,8 +137,6 @@ Com `--rede`, os testes conferem estes números.
 - A série do CDI, igual dia a dia à que o notebook 05 do repositório quantitativo-brasil baixou.
 - O CDI diário contra o CDI anualizado da série 4389, com diferença máxima de 0,0002 ponto.
 - A PTAX de fechamento contra a série 1 do SGS em todos os dias de 2025.
-
-O gráfico do topo também sai do pacote, porque o `assets/gerar_banner.py` baixa o CDI ao ano com `qbr.juros.cdi_ao_ano` e desenha as duas versões, a clara e a escura, que o GitHub escolhe conforme o tema de quem lê.
 
 ## Licença
 
