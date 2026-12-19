@@ -1,9 +1,9 @@
 <p align="center">
-  <img alt="qbr, modelagem quantitativa e pesquisa algorítmica, com gráficos de mercado e equações numa mesa de operações" src="assets/banner.jpg" width="100%">
+  <img alt="qbr, modelagem quantitativa e pesquisa algorítmica, com gráficos de mercado e equações numa mesa de operações" src="https://raw.githubusercontent.com/gabrielp18/qbr/main/assets/banner.jpg" width="100%">
 </p>
 
 <p align="center">
-  <img alt="versão 0.1.0" src="https://img.shields.io/badge/vers%C3%A3o-0.1.0-1E56B8">
+  <a href="https://pypi.org/project/qbr/"><img alt="versão no PyPI" src="https://img.shields.io/pypi/v/qbr?label=PyPI&color=1E56B8"></a>
   <img alt="Python 3.10 ou mais novo" src="https://img.shields.io/badge/python-3.10%2B-1E56B8?logo=python&logoColor=white">
   <img alt="testes conferidos contra números publicados" src="https://img.shields.io/badge/testes-n%C3%BAmeros%20publicados-1B2A4A">
   <img alt="licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-1B2A4A">
@@ -12,20 +12,20 @@
 <p align="center">
   <a href="https://gabrielppires.com/"><b>Site</b></a>
   ·
-  <a href="#como-instalar"><b>Instalação</b></a>
+  <a href="https://github.com/gabrielp18/qbr#como-instalar"><b>Instalação</b></a>
   ·
-  <a href="#um-exemplo-com-dado-real"><b>Exemplo</b></a>
+  <a href="https://github.com/gabrielp18/qbr#um-exemplo-com-dado-real"><b>Exemplo</b></a>
   ·
-  <a href="#o-que-tem-em-cada-módulo"><b>Módulos</b></a>
+  <a href="https://github.com/gabrielp18/qbr#o-que-tem-em-cada-módulo"><b>Módulos</b></a>
   ·
-  <a href="#como-conferi"><b>Testes</b></a>
+  <a href="https://github.com/gabrielp18/qbr#como-conferi"><b>Testes</b></a>
   ·
-  <a href="CHANGELOG.md"><b>Mudanças</b></a>
+  <a href="https://github.com/gabrielp18/qbr/blob/main/CHANGELOG.md"><b>Mudanças</b></a>
 </p>
 
 ---
 
-<img align="right" width="150" alt="logo do qbr" src="assets/logo.jpg">
+<img align="right" width="150" alt="logo do qbr" src="https://raw.githubusercontent.com/gabrielp18/qbr/main/assets/logo.jpg">
 
 O qbr é o pacote Python com as contas que eu repetia em quase todo estudo que publico sobre juros e crédito no Brasil. Antes dele, a função que baixa uma série do Banco Central estava copiada em 24 pastas minhas, cada cópia com um cuidado diferente, e o mesmo acontecia com o calendário de dias úteis e com o CDI acumulado. Juntei tudo aqui, com testes que conferem cada função contra números que já publiquei, de modo que um resultado do site e o pacote nunca discordam sem que um teste quebre.
 
@@ -34,10 +34,10 @@ A versão 0.1 cobre as séries do Banco Central (SGS, Focus e PTAX), o calendár
 ## Como instalar
 
 ```bash
-pip install "git+https://github.com/gabrielp18/qbr"
+pip install qbr
 ```
 
-O repositório é privado, então o pip usa o login do Git da máquina. O pacote pede Python 3.10 ou mais novo e instala só numpy, pandas e requests, e o import é `qbr`.
+O pacote pede Python 3.10 ou mais novo e instala só numpy, pandas e requests, e o import é `qbr`. A versão em desenvolvimento, com o que ainda não saiu no PyPI, se instala direto do GitHub com `pip install "git+https://github.com/gabrielp18/qbr"`.
 
 ## Um exemplo com dado real
 
@@ -59,9 +59,9 @@ A função baixa o CDI diário do Banco Central, confere se não falta nenhum di
 
 | Módulo | Para que serve | Funções principais |
 | --- | --- | --- |
-| [`qbr.dados`](#dados-do-banco-central) | Baixa séries do Banco Central e guarda num cache em disco | `sgs`, `focus`, `ptax` |
-| [`qbr.calendario`](#calendário-de-dias-úteis) | Conta dias úteis de 2000 a 2099, os mesmos em que o CDI é apurado | `dias_uteis`, `prazo_em_anos`, `somar_dias_uteis` |
-| [`qbr.juros`](#contas-do-cdi) | Acumula o CDI e troca % do CDI por CDI + spread na base 252 | `cdi_acumulado`, `indice_cdi`, `spread_equivalente` |
+| [`qbr.dados`](https://github.com/gabrielp18/qbr#dados-do-banco-central) | Baixa séries do Banco Central e guarda num cache em disco | `sgs`, `focus`, `ptax` |
+| [`qbr.calendario`](https://github.com/gabrielp18/qbr#calendário-de-dias-úteis) | Conta dias úteis de 2000 a 2099, os mesmos em que o CDI é apurado | `dias_uteis`, `prazo_em_anos`, `somar_dias_uteis` |
+| [`qbr.juros`](https://github.com/gabrielp18/qbr#contas-do-cdi) | Acumula o CDI e troca % do CDI por CDI + spread na base 252 | `cdi_acumulado`, `indice_cdi`, `spread_equivalente` |
 
 ## Dados do Banco Central
 
@@ -142,4 +142,4 @@ Com `--rede`, os testes conferem estes números.
 
 ## Licença
 
-O código está sob a [licença MIT](LICENSE). O pacote não traz dado nenhum, e cada série é baixada da fonte na máquina de quem usa.
+O código está sob a [licença MIT](https://github.com/gabrielp18/qbr/blob/main/LICENSE). O pacote não traz dado nenhum, e cada série é baixada da fonte na máquina de quem usa.

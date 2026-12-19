@@ -18,10 +18,15 @@ dependencies = [
 ]
 keywords = ["brasil", "cdi", "selic", "sgs", "focus", "ptax", "dias úteis", "renda fixa", "quant"]
 classifiers = [
+    "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: OS Independent",
     "Natural Language :: Portuguese (Brazilian)",
     "Intended Audience :: Financial and Insurance Industry",
+    "Intended Audience :: Science/Research",
     "Topic :: Office/Business :: Financial :: Investment",
+    "Typing :: Typed",
 ]
 
 [project.optional-dependencies]
@@ -29,7 +34,8 @@ teste = ["pytest>=7"]
 
 [project.urls]
 Site = "https://gabrielppires.com/"
-Repositorio = "https://github.com/gabrielp18/qbr"
+"Código" = "https://github.com/gabrielp18/qbr"
+"Mudanças" = "https://github.com/gabrielp18/qbr/blob/main/CHANGELOG.md"
 
 [tool.hatch.version]
 path = "src/qbr/__init__.py"

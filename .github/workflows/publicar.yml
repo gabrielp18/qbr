@@ -1,0 +1,57 @@
+# Publica o qbr no PyPI quando uma tag de versão (v0.1.0, v0.2.0...) chega ao GitHub.
+# Usa a publicação confiável do PyPI: não há senha nem token guardado em lugar nenhum.
+name: Publicar no PyPI
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  testes:
+    name: Testes no Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install ".[teste]"
+      - run: python -m pytest -q
+
+  pacote:
+    name: Gerar o pacote
+    needs: testes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: A tag precisa bater com a versão do pacote
+        run: test -f "dist/qbr-${GITHUB_REF_NAME#v}.tar.gz"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  pypi:
+    name: Enviar ao PyPI
+    needs: pacote
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/qbr/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
