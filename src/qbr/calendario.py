@@ -42,16 +42,25 @@ def pascoa(ano: int) -> dt.date:
     return dt.date(ano, mes, dia)
 
 
-def feriados(ano_inicial: int, ano_final: int | None = None) -> list[dt.date]:
+#: Publicação da Lei 14.759/2023 no Diário Oficial, que fez do 20 de novembro feriado nacional a partir de 2024.
+#: O mercado trocou de calendário no pregão seguinte, em 26/12/2023.
+LEI_20_DE_NOVEMBRO = dt.date(2023, 12, 22)
+
+
+def feriados(ano_inicial: int, ano_final: int | None = None, *, vigente_em=None) -> list[dt.date]:
     """Feriados nacionais de ``ano_inicial`` a ``ano_final`` (inclusive), em ordem.
 
     Inclui os que caem em fim de semana. O Carnaval conta segunda e terça, e a quarta de cinzas é dia útil.
+
+    ``vigente_em`` devolve o calendário que o mercado usava naquela data: até 22/12/2023, dia em que
+    a Lei 14.759 saiu, o 20 de novembro de 2024 em diante ainda era dia útil.
     """
     ano_final = ano_inicial if ano_final is None else ano_final
+    com_20_11 = vigente_em is None or _uma(vigente_em).date() > LEI_20_DE_NOVEMBRO
     dias: set[dt.date] = set()
     for ano in range(ano_inicial, ano_final + 1):
         dias.update(dt.date(ano, m, d) for m, d in _FIXOS)
-        if ano >= 2024:
+        if ano >= 2024 and com_20_11:
             dias.add(dt.date(ano, 11, 20))  # Dia Nacional de Zumbi e da Consciência Negra
         p = pascoa(ano)
         dias.update(p + dt.timedelta(days=x) for x in (-48, -47, -2, 60))
@@ -60,6 +69,10 @@ def feriados(ano_inicial: int, ano_final: int | None = None) -> list[dt.date]:
 
 _FERIADOS = np.array(feriados(ANO_MIN, ANO_MAX), dtype="datetime64[D]")
 _CAL = np.busdaycalendar(weekmask="1111100", holidays=_FERIADOS)
+_CAL_ANTES_DA_LEI = np.busdaycalendar(
+    weekmask="1111100",
+    holidays=np.array([d for d in _FERIADOS.astype(dt.date) if not (d.month == 11 and d.day == 20)], dtype="datetime64[D]"),
+)
 
 
 # ----------------------------------------------------------------------------- conversão de datas
@@ -117,17 +130,29 @@ def eh_dia_util(data):
     return _saida_numeros(np.is_busday(d, busdaycal=_CAL), esc)
 
 
-def dias_uteis(inicio, fim):
+def _calendario_de(vigente_em) -> np.busdaycalendar:
+    if vigente_em is None or _uma(vigente_em).date() > LEI_20_DE_NOVEMBRO:
+        return _CAL
+    return _CAL_ANTES_DA_LEI
+
+
+def dias_uteis(inicio, fim, *, vigente_em=None):
     """Dias úteis de ``inicio`` (inclusive) a ``fim`` (exclusive).
 
     É a contagem do mercado para o prazo de um título: de 14/12/2026 ao vencimento da LTN em
     01/01/2027 são 13 dias úteis. Se ``fim`` vem antes de ``inicio``, o número é o mesmo com sinal
     trocado: ``dias_uteis(b, a) == -dias_uteis(a, b)``.
+
+    ``vigente_em`` conta com o calendário que o mercado usava naquela data. Para refazer o preço de
+    um título em 2023, passe a data do preço: até 22/12/2023, o 20 de novembro de 2024 em diante
+    ainda contava como dia útil, e a LTN de janeiro de 2026 tinha dois dias úteis a mais. O Tesouro
+    Direto trocou de calendário em 26/12/2023.
     """
     a, ea = _dias(inicio)
     b, eb = _dias(fim)
+    cal = _calendario_de(vigente_em)
     # o numpy conta o intervalo invertido como (fim, inicio], e aqui a contagem é simétrica
-    n = np.busday_count(np.minimum(a, b), np.maximum(a, b), busdaycal=_CAL) * np.where(b < a, -1, 1)
+    n = np.busday_count(np.minimum(a, b), np.maximum(a, b), busdaycal=cal) * np.where(b < a, -1, 1)
     return _saida_numeros(n, ea and eb)
 
 
@@ -175,6 +200,6 @@ def dia_util_ou_anterior(data):
 
 
 __all__ = [
-    "ANO_MIN", "ANO_MAX", "BASE", "pascoa", "feriados", "eh_dia_util", "dias_uteis", "prazo_em_anos",
+    "ANO_MIN", "ANO_MAX", "BASE", "LEI_20_DE_NOVEMBRO", "pascoa", "feriados", "eh_dia_util", "dias_uteis", "prazo_em_anos",
     "datas_uteis", "somar_dias_uteis", "dia_util_ou_seguinte", "dia_util_ou_anterior",
 ]

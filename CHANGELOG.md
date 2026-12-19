@@ -1,5 +1,16 @@
 # Mudanças do qbr
 
+## 0.2.0, 19/12/2026
+
+Títulos públicos, curva de juro real e modelos de taxa curta, com os números de dois artigos do site refeitos sobre o pacote.
+
+- `qbr.titulos`, com preço, taxa, cotação, fluxos, duration e DV01 de LTN, NTN-F, NTN-B, NTN-B Principal, LFT, Renda+ e Educa+, pela metodologia do Tesouro, e o VNA da NTN-B e da LFT.
+- `qbr.juros.curva`, com a curva de Svensson, o ajuste a qualquer conjunto de títulos e as curvas diárias de NTN-B a partir dos negócios no Selic.
+- `qbr.juros.curto_prazo`, com Vasicek e CIR por máxima verossimilhança exata, PU de título sem cupom e média implícita nos preços.
+- `qbr.dados`, com `negociacoes_selic` (negócios com títulos públicos no Selic, desde 2003), `tesouro_direto` (taxas e PUs desde 2004) e `ipca_indice` (número-índice do IPCA, do IBGE).
+- `qbr.calendario`, com `vigente_em=`, que conta os dias úteis com o calendário de antes da lei do 20 de novembro, publicada em 22/12/2023.
+- O pacote passa a instalar o scipy.
+
 ## 0.1.0, 19/12/2026
 
 Primeira versão, com o que se repetia em quase todo estudo.

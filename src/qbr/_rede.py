@@ -5,7 +5,7 @@ import time
 
 import requests
 
-UA = {"User-Agent": "qbr/0.1 (biblioteca python, dados publicos)"}
+UA = {"User-Agent": "qbr/0.2 (biblioteca python, dados publicos)"}
 
 
 class ErroDeDados(RuntimeError):

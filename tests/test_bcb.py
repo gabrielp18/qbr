@@ -149,3 +149,33 @@ def test_ptax_de_fechamento_e_a_serie_1_do_sgs():
     s = dados.sgs("ptax_venda", "2025-01-01", "2025-12-31")
     assert p.index.equals(s.index) and np.allclose(p["venda"], s)
     assert "EUR" in set(dados.moedas_ptax()["simbolo"])
+
+
+def test_indice_do_ipca_do_sidra(monkeypatch):
+    resposta = [
+        {"D3C": "Mês (Código)", "V": "Valor"},
+        {"D3C": "200006", "V": "1614.6200000000000"},
+        {"D3C": "202611", "V": "7734.3300000000000"},
+    ]
+    monkeypatch.setattr("qbr.dados.ibge.obter_json", lambda *a, **k: resposta)
+    s = dados.ipca_indice(cache=False)
+    assert s.index.tolist() == [pd.Timestamp("2000-06-01"), pd.Timestamp("2026-11-01")]
+    assert s.iloc[-1] == 7734.33
+
+
+@pytest.mark.rede
+def test_indice_do_ipca_bate_com_a_variacao_do_sgs():
+    idx = dados.ipca_indice()
+    var = dados.sgs(433, "2020-01-01", "2026-11-30")
+    calc = (idx.pct_change() * 100).round(2).reindex(var.index)
+    assert (calc - var).abs().max() < 0.006
+
+
+@pytest.mark.rede
+def test_tesouro_direto_e_negociacoes_do_selic():
+    td = dados.tesouro_direto("2026-12-14", "2026-12-14")
+    assert td.loc[(td["titulo"] == "LTN") & (td["vencimento"] == "2032-01-01"), "pu_base"].tolist() == [508.09]
+    neg = dados.negociacoes_selic("2026-12-04", "2026-12-04", titulo="NTN-B")
+    assert neg.loc[neg["codigo"] == "760199", "vna"].unique().tolist() == [4773.005413]
+    todos = dados.negociacoes_selic("2026-12-04", "2026-12-04", titulo="NTN-B", extragrupo=False)
+    assert todos["quantidade"].sum() >= neg["quantidade"].sum()

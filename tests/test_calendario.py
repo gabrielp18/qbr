@@ -73,3 +73,15 @@ def test_prazo_em_anos():
 def test_fora_do_calendario(ini, fim):
     with pytest.raises(ValueError, match="fora do calendário"):
         cal.dias_uteis(ini, fim)
+
+
+def test_calendario_em_vigor_antes_da_lei_do_20_de_novembro():
+    """A Lei 14.759 saiu em 22/12/2023, e o Tesouro Direto trocou de calendário no pregão seguinte, em 26/12."""
+    assert cal.dias_uteis("2023-06-01", "2026-01-01") == 651
+    assert cal.dias_uteis("2023-06-01", "2026-01-01", vigente_em="2023-06-01") == 653
+    assert cal.dias_uteis("2023-12-22", "2026-01-01", vigente_em="2023-12-22") == 512
+    assert cal.dias_uteis("2023-12-26", "2026-01-01", vigente_em="2023-12-26") == 509
+    assert cal.dias_uteis("2023-12-22", "2026-01-01", vigente_em="22/12/2023") == cal.dias_uteis(
+        "2023-12-22", "2026-01-01", vigente_em="2023-12-21")
+    assert dt.date(2024, 11, 20) in cal.feriados(2024)
+    assert dt.date(2024, 11, 20) not in cal.feriados(2024, vigente_em="2023-12-22")

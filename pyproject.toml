@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "qbr"
 dynamic = ["version"]
-description = "Dados públicos do Banco Central, calendário de dias úteis e contas de CDI, na base 252 do mercado brasileiro."
+description = "Dados públicos do Banco Central, do Tesouro e do IBGE, dias úteis, CDI, títulos públicos e curva de juros, na base 252 do mercado brasileiro."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -15,8 +15,9 @@ dependencies = [
     "numpy>=1.24",
     "pandas>=2.0",
     "requests>=2.28",
+    "scipy>=1.10",
 ]
-keywords = ["brasil", "cdi", "selic", "sgs", "focus", "ptax", "dias úteis", "renda fixa", "quant"]
+keywords = ["brasil", "cdi", "selic", "sgs", "focus", "ptax", "dias úteis", "renda fixa", "quant", "tesouro direto", "ntn-b", "ltn", "vna", "curva de juros", "svensson", "vasicek"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3",
@@ -48,4 +49,4 @@ include = ["src/qbr", "tests", "README.md", "CHANGELOG.md", "LICENSE", "pyprojec
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["rede: baixa dado do Banco Central (rodar com --rede)"]
+markers = ["rede: baixa dado público do Banco Central, do Tesouro ou do IBGE (rodar com --rede)"]

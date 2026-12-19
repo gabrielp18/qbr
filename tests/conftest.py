@@ -7,13 +7,13 @@ import qbr
 
 def pytest_addoption(parser):
     parser.addoption("--rede", action="store_true", default=False,
-                     help="roda também os testes que baixam dado do Banco Central")
+                     help="roda também os testes que baixam dado público (Banco Central, Tesouro, IBGE)")
 
 
 def pytest_collection_modifyitems(config, items):
     if config.getoption("--rede"):
         return
-    pular = pytest.mark.skip(reason="baixa dado do Banco Central: rode com --rede")
+    pular = pytest.mark.skip(reason="baixa dado público: rode com --rede")
     for item in items:
         if "rede" in item.keywords:
             item.add_marker(pular)
