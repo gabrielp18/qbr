@@ -34,6 +34,29 @@ def sgs_falso(monkeypatch):
     return pedidos
 
 
+def test_resposta_html_ganha_nova_tentativa(monkeypatch):
+    """O SGS às vezes responde 200 com HTML de erro, e a tentativa seguinte traz o JSON."""
+    import requests
+
+    from qbr import _rede
+
+    class Resposta:
+        status_code = 200
+
+        def __init__(self, texto):
+            self.text = texto
+
+        def json(self):
+            return json.loads(self.text)
+
+    respostas = iter([Resposta("<html>erro</html>"), Resposta('[{"data": "01/11/2026", "valor": "0.36"}]')])
+    monkeypatch.setattr(requests, "get", lambda *a, **k: next(respostas))
+    assert _rede.obter_json("https://exemplo", espera=0) == [{"data": "01/11/2026", "valor": "0.36"}]
+    monkeypatch.setattr(requests, "get", lambda *a, **k: Resposta("<html>erro</html>"))
+    with pytest.raises(_rede.ErroDeDados, match="não é JSON"):
+        _rede.obter_json("https://exemplo", tentativas=2, espera=0)
+
+
 def test_sgs_pede_no_maximo_dez_anos_por_vez(sgs_falso):
     s = dados.sgs(99999, "2003-01-01", "2026-12-14")
     assert [a.year for a, _ in sgs_falso] == [2000, 2010, 2020]

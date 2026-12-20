@@ -14,6 +14,7 @@ import math
 from dataclasses import dataclass, replace
 
 import numpy as np
+import pandas as pd
 
 
 @dataclass(frozen=True)
@@ -95,6 +96,68 @@ class ModeloDeJuro:
         tau, p = np.asarray(prazos, dtype=float), np.asarray(precos, dtype=float)
         r = least_squares(lambda x: self.com_theta(x[0]).pu(r0, tau, face) / p - 1, [self.theta])
         return float(r.x[0])
+
+    # ------------------------------------------------------------------------- análises
+
+    def _transicao(self, prazo):
+        """Parâmetros da distribuição de ``r`` daqui a ``prazo``: média e desvio (Vasicek) ou ``c`` e graus (CIR)."""
+        k, th, s = self.kappa, self.theta, self.sigma
+        e = np.exp(-k * np.asarray(prazo, dtype=float))
+        if self.modelo == "Vasicek":
+            return e, s * np.sqrt((1 - e**2) / (2 * k))
+        return e, 2 * k / (s**2 * (1 - e)), 4 * k * th / s**2
+
+    def distribuicao(self, r0, prazos, probabilidades=(0.05, 0.25, 0.5, 0.75, 0.95)) -> pd.DataFrame:
+        """Quantis do juro (taxa contínua ao ano) daqui a cada prazo, partindo de ``r0``, pela distribuição exata.
+
+        No Vasicek o juro futuro é normal, e no CIR é uma qui-quadrado não central multiplicada por
+        uma constante, que não fica negativa. Uma linha por prazo (anos), uma coluna por probabilidade e
+        mais ``esperanca`` e ``desvio``. A taxa efetiva ao ano é ``exp(r) - 1``. O gráfico é
+        :func:`qbr.graficos.leque`.
+        """
+        from scipy import stats
+
+        h = np.atleast_1d(np.asarray(prazos, dtype=float))
+        if (h <= 0).any():
+            raise ValueError("os prazos precisam ser maiores que zero")
+        p = np.asarray(probabilidades, dtype=float)
+        if self.modelo == "Vasicek":
+            media, desvio = self.esperanca(r0, h), self.desvio(r0, h)
+            q = stats.norm.ppf(p[None, :], loc=np.asarray(media)[:, None], scale=np.asarray(desvio)[:, None])
+        else:
+            e, c, graus = self._transicao(h)
+            q = stats.ncx2.ppf(p[None, :], graus, (2 * c * r0 * e)[:, None]) / (2 * c)[:, None]
+        tabela = pd.DataFrame(q, index=pd.Index(h, name="prazo"), columns=[float(x) for x in p])
+        tabela["esperanca"] = self.esperanca(r0, h)
+        tabela["desvio"] = self.desvio(r0, h)
+        return tabela
+
+    def simular(self, r0, anos: float, *, caminhos: int = 1000, passos_por_ano: int = 12, semente=None) -> pd.DataFrame:
+        """Trajetórias do juro (taxa contínua ao ano) sorteadas pela transição exata do modelo.
+
+        Como cada passo sai da distribuição exata, não há erro de discretização, e o CIR nunca fica
+        negativo. Uma linha por data (em anos, a primeira é ``r0`` em zero) e uma coluna por trajetória.
+        ``semente`` fixa o sorteio.
+        """
+        rng = np.random.default_rng(semente)
+        n, dt = int(round(anos * passos_por_ano)), 1 / passos_por_ano
+        r = np.empty((n + 1, caminhos))
+        r[0] = r0
+        if self.modelo == "Vasicek":
+            e, desvio = self._transicao(dt)
+            for i in range(n):
+                r[i + 1] = self.theta + (r[i] - self.theta) * e + desvio * rng.standard_normal(caminhos)
+        else:
+            e, c, graus = self._transicao(dt)
+            for i in range(n):
+                r[i + 1] = rng.noncentral_chisquare(graus, 2 * c * r[i] * e) / (2 * c)
+        return pd.DataFrame(r, index=pd.Index(np.arange(n + 1) * dt, name="anos"))
+
+    def grafico(self, r0, **kw):
+        """Desenha o leque do juro com :func:`qbr.graficos.leque` (pede o matplotlib) e devolve o ``Axes``."""
+        from ..graficos import leque
+
+        return leque(self, r0, **kw)
 
 
 def vasicek(r, dt: float = 1 / 12) -> ModeloDeJuro:

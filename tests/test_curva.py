@@ -145,3 +145,33 @@ def test_numeros_do_artigo_com_o_calendario_de_hoje(curvas_do_artigo):
     # com o calendário em vigor em cada data, a projeção de 2027 fica um centésimo abaixo
     zv = juros.taxas_zero(curvas_do_artigo[True], [12.0]) * 100
     assert round(projecao(zv, 2027, pd.Timestamp("2026-12-03"))[12.0], 2) == 6.60
+
+
+def test_componentes_somam_a_taxa():
+    c = juros.Svensson(0.069, 0.129, -0.152, 0.022, 0.3, 2.5)
+    prazos = np.array([0.5, 1, 5, 12, 30])
+    comp = c.componentes(prazos)
+    assert comp["taxa"].to_numpy() == pytest.approx(c.taxa(prazos))
+    assert (comp["nivel"] == 0.069).all()
+    ns = juros.Svensson(0.07, 0.02, -0.01, 0.5, 1.0, math.inf)
+    assert (ns.componentes([1, 10])["curvatura2"] == 0).all()
+
+
+def test_residuos_de_um_pregao_sem_rede(negocios):
+    nov = pd.Series([0.36], index=pd.to_datetime(["2026-11-01"]))
+    r = juros.residuos_ntnb("2026-12-11", negocios=negocios, ipca=nov)
+    c = juros.curva_ntnb("2026-12-11", negocios=negocios, ipca=nov)
+    assert r.attrs["curva"] == c and r.attrs["data"] == pd.Timestamp("2026-12-11")
+    assert len(r) == c.titulos and r["vencimento"].is_monotonic_increasing
+    assert (r["residuo"].abs() < 15).all() and (r["duration"] < r["prazo"]).all()
+    assert r["residuo"].to_numpy() == pytest.approx((r["taxa"] - r["taxa_curva"]).to_numpy() * 1e4)
+    # a taxa de cada linha é a de qbr.titulos.taxa com o VNA do dia
+    vna = titulos.vna_ntnb("2026-12-14", indice=pd.Series([1614.62, 7706.59], index=pd.to_datetime(["2000-06-01", "2026-10-01"])),
+                           ipca=nov)
+    ultimo = r.iloc[-1]
+    b = negocios[(negocios["codigo"] == "760199") & (negocios["liquidacao"] == "2026-12-14")
+                 & (negocios["vencimento"] == ultimo["vencimento"])]
+    assert titulos.taxa("NTN-B", b["pu_medio"].iloc[0], "2026-12-14", ultimo["vencimento"], vna=vna) == \
+        pytest.approx(ultimo["taxa"], abs=2e-6)
+    with pytest.raises(ValueError):
+        juros.residuos_ntnb("2026-12-11", negocios=negocios.iloc[:0], ipca=nov)

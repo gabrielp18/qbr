@@ -96,3 +96,36 @@ def test_percentual_do_cdi():
     cdi = _cdi_constante("2026-01-01", "2026-12-31")
     r = juros.cdi_acumulado("2026-01-02", "2026-07-01", cdi=cdi)
     assert juros.percentual_do_cdi(1.2 * r, "2026-01-02", "2026-07-01", cdi=cdi) == pytest.approx(1.2)
+
+
+def cdi_constante(inicio, fim, d=0.0005):
+    return pd.Series(d, index=cal.datas_uteis(inicio, fim), name="cdi")
+
+
+def test_cdi_por_periodo():
+    cdi = cdi_constante("2024-01-01", "2026-06-30")
+    t = juros.cdi_por_periodo("2024-03-10", cdi=cdi)
+    assert t.index.astype(str).tolist() == ["2024", "2025", "2026"]
+    assert t["parcial"].tolist() == [True, False, True]
+    assert t.loc["2025", "dias_uteis"] == 252
+    assert t.loc["2025", "rentabilidade"] == pytest.approx(1.0005**252 - 1)
+    # com o CDI constante, todo período levado a 252 dias úteis dá a mesma taxa
+    assert t["ao_ano"].to_numpy() == pytest.approx(np.full(3, 1.0005**252 - 1))
+    m = juros.cdi_por_periodo("2025-01-01", "2026-01-01", frequencia="mes", cdi=cdi)
+    assert len(m) == 12 and not m["parcial"].any()
+    assert np.prod(1 + m["rentabilidade"]) - 1 == pytest.approx(juros.cdi_acumulado("2025-01-01", "2026-01-01", cdi=cdi))
+    tri = juros.cdi_por_periodo("2025-01-01", "2026-01-01", frequencia="trimestre", cdi=cdi)
+    assert tri["dias_uteis"].sum() == 252
+    a110 = juros.cdi_por_periodo("2025-01-01", "2026-01-01", percentual=1.10, cdi=cdi)
+    assert a110["rentabilidade"].iloc[0] == pytest.approx(juros.cdi_acumulado("2025-01-01", "2026-01-01", 1.10, cdi=cdi))
+    with pytest.raises(ValueError):
+        juros.cdi_por_periodo("2025-01-01", frequencia="semana", cdi=cdi)
+
+
+def test_tabela_de_equivalencia():
+    t = juros.tabela_equivalencia(cdis=[0.08, 0.1365])
+    assert round(t.loc[0.1365, 1.10], 4) == 0.0129  # 110% do CDI = CDI + 1,29% com o CDI a 13,65%
+    assert t.loc[0.08, 1.20] == pytest.approx(juros.spread_equivalente(1.20, 0.08))
+    padrao = juros.tabela_equivalencia()
+    assert padrao.index[0] == 0.02 and padrao.index[-1] == 0.16
+    assert padrao.columns.tolist() == [1.05, 1.10, 1.15, 1.20]

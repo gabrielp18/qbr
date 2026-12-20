@@ -5,7 +5,9 @@ import time
 
 import requests
 
-UA = {"User-Agent": "qbr/0.2 (biblioteca python, dados publicos)"}
+from . import __version__
+
+UA = {"User-Agent": f"qbr/{__version__} (biblioteca python, dados publicos)"}
 
 
 class ErroDeDados(RuntimeError):
@@ -45,12 +47,20 @@ def obter(
     raise ErroDeDados(f"{url} -> {ultimo}")
 
 
-def obter_json(url: str, params: dict | None = None, **kw):
-    """Como :func:`obter`, mas devolve o JSON já lido (``None`` se for 404 com ``vazio_em_404``)."""
-    r = obter(url, params, **kw)
-    if r is None:
-        return None
-    try:
-        return r.json()
-    except ValueError as e:  # a fonte respondeu 200 com HTML de erro
-        raise ErroDeDados(f"{url} -> resposta não é JSON: {r.text[:160]}") from e
+def obter_json(url: str, params: dict | None = None, *, tentativas: int = 4, espera: float = 3.0, **kw):
+    """Como :func:`obter`, mas devolve o JSON já lido (``None`` se for 404 com ``vazio_em_404``).
+
+    O SGS às vezes responde 200 com uma página HTML de erro no lugar do JSON, quando está
+    sobrecarregado, e esse caso também ganha novas tentativas.
+    """
+    for i in range(tentativas):
+        r = obter(url, params, tentativas=tentativas, espera=espera, **kw)
+        if r is None:
+            return None
+        try:
+            return r.json()
+        except ValueError as e:
+            erro, inicio = e, r.text[:160]
+        if i < tentativas - 1:
+            time.sleep(espera * (i + 1))
+    raise ErroDeDados(f"{url} -> resposta não é JSON: {inicio}") from erro

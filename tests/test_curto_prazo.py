@@ -80,3 +80,37 @@ def test_numeros_do_artigo():
     assert np.round(v.pu(r0, tau), 2).tolist() == [993.43, 878.40, 783.10, 630.60, 568.80]
     assert aa(v.theta_implicito(r0, tau, pu)) == 15.66
     assert aa(c.theta_implicito(r0, tau, pu)) == 16.77
+
+
+VASICEK = juros.ModeloDeJuro("Vasicek", 0.235, 0.0912, 0.0141, 1 / 12)
+CIR = juros.ModeloDeJuro("CIR", 0.14, 0.0797, 0.0486, 1 / 12)
+
+
+def test_distribuicao_exata():
+    d = VASICEK.distribuicao(0.128, [1, 5])
+    assert d[0.5].to_numpy() == pytest.approx(d["esperanca"].to_numpy())
+    assert (d[0.95] - d[0.5]).to_numpy() == pytest.approx(1.6448536 * d["desvio"].to_numpy(), rel=1e-6)
+    c = CIR.distribuicao(0.128, [0.5, 5, 30])
+    assert (c[0.05] > 0).all()  # o CIR não fica negativo
+    assert (c[0.05] < c[0.5]).all() and (c[0.5] < c[0.95]).all()
+    from scipy import stats
+
+    e, k, graus = CIR._transicao(5.0)
+    assert stats.ncx2.mean(graus, 2 * k * 0.128 * e) / (2 * k) == pytest.approx(CIR.esperanca(0.128, 5.0))
+    with pytest.raises(ValueError):
+        VASICEK.distribuicao(0.1, [0, 1])
+
+
+@pytest.mark.parametrize("modelo", [VASICEK, CIR], ids=["Vasicek", "CIR"])
+def test_simulacao_exata_bate_com_a_distribuicao(modelo):
+    sim = modelo.simular(0.128, 5, caminhos=20000, semente=7)
+    assert sim.shape == (61, 20000) and (sim.iloc[0] == 0.128).all()
+    fim = sim.iloc[-1]
+    erro_padrao = modelo.desvio(0.128, 5) / math.sqrt(20000)
+    assert fim.mean() == pytest.approx(modelo.esperanca(0.128, 5), abs=4 * erro_padrao)
+    assert fim.std() == pytest.approx(modelo.desvio(0.128, 5), rel=0.03)
+    pd.testing.assert_frame_equal(modelo.simular(0.1, 1, caminhos=5, semente=3), modelo.simular(0.1, 1, caminhos=5, semente=3))
+
+
+def test_cir_simulado_nao_fica_negativo():
+    assert (CIR.simular(0.02, 10, caminhos=2000, semente=1).to_numpy() >= 0).all()

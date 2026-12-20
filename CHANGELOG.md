@@ -1,5 +1,16 @@
 # Mudanças do qbr
 
+## 0.3.0, 20/12/2026
+
+Análises e gráficos para todos os módulos, com sete notebooks de exemplo rodados com dado público.
+
+- `qbr.graficos`, com um gráfico para cada análise, em tema claro ou escuro e com os números em português. Pede o matplotlib, que entra com `pip install "qbr[graficos]"`.
+- `qbr.calendario`, com `dias_uteis_por_mes`.
+- `qbr.juros`, com `cdi_por_periodo` (o CDI de cada ano, trimestre ou mês), `tabela_equivalencia` (CDI + spread equivalente a cada % do CDI), `residuos_ntnb` (a distância de cada NTN-B até a curva, em pontos-base), `Svensson.componentes` e, nos modelos de Vasicek e CIR, `distribuicao` (quantis exatos do juro à frente) e `simular` (trajetórias pela transição exata).
+- `qbr.titulos`, com `convexidade`, `sensibilidade` (o PU para choques na taxa, contra a duration e a convexidade) e `vnas_ntnb` (o VNA da NTN-B em cada dia 15).
+- Notebooks `01_dados` a `07_graficos` na pasta `notebooks`, que usam todas as funções públicas do pacote.
+- O download de dados tenta de novo quando o Banco Central responde com uma página de erro no lugar do JSON.
+
 ## 0.2.0, 19/12/2026
 
 Títulos públicos, curva de juro real e modelos de taxa curta, com os números de dois artigos do site refeitos sobre o pacote.

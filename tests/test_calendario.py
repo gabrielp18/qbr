@@ -85,3 +85,15 @@ def test_calendario_em_vigor_antes_da_lei_do_20_de_novembro():
         "2023-12-22", "2026-01-01", vigente_em="2023-12-21")
     assert dt.date(2024, 11, 20) in cal.feriados(2024)
     assert dt.date(2024, 11, 20) not in cal.feriados(2024, vigente_em="2023-12-22")
+
+
+def test_dias_uteis_por_mes():
+    t = cal.dias_uteis_por_mes(2024, 2026)
+    assert t.loc[2026, "ano"] == 249 and t.loc[2025, "ano"] == 252 and t.loc[2024, "ano"] == 253
+    assert t.loc[2026, 11] == 19  # 2 e 20 de novembro caem em dia de semana
+    assert (t[list(range(1, 13))].sum(axis=1) == t["ano"]).all()
+    assert t.loc[2025, "ano"] == cal.dias_uteis("2025-01-01", "2026-01-01")
+    antes = cal.dias_uteis_por_mes(2024, vigente_em="2023-12-22")
+    assert antes.loc[2024, 11] == 20 and antes.loc[2024, "ano"] == 254
+    with pytest.raises(ValueError):
+        cal.dias_uteis_por_mes(1999)

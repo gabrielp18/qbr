@@ -84,6 +84,27 @@ class Svensson:
     def parametros(self) -> dict:
         return asdict(self)
 
+    def componentes(self, prazo) -> pd.DataFrame:
+        """A taxa zero separada nas parcelas da forma de Svensson, em fração ao ano, uma linha por prazo.
+
+        Colunas: ``nivel`` (``b0``, igual em todo prazo), ``inclinacao`` (o termo de ``b1``, que pesa no
+        curto e some no longo), ``curvatura`` e ``curvatura2`` (as corcovas de ``b2`` e ``b3``) e ``taxa``,
+        a soma das quatro. O gráfico é :func:`qbr.graficos.componentes_curva`.
+        """
+        t = np.atleast_1d(np.asarray(prazo, dtype=float))
+        b = np.array([self.b0, self.b1, self.b2, self.b3 if math.isfinite(self.tau2) else 0.0])
+        partes = _cargas(t, self.tau1, self.tau2) * b
+        tabela = pd.DataFrame(partes, index=pd.Index(t, name="prazo"),
+                              columns=["nivel", "inclinacao", "curvatura", "curvatura2"])
+        tabela["taxa"] = tabela.sum(axis=1)
+        return tabela
+
+    def grafico(self, **kw):
+        """Desenha a curva com :func:`qbr.graficos.curva` (pede o matplotlib) e devolve o ``Axes``."""
+        from ..graficos import curva
+
+        return curva(self, **kw)
+
 
 def _matrizes(prazos, fluxos) -> tuple[np.ndarray, np.ndarray]:
     """Aceita matrizes ou listas de vetores de tamanhos diferentes, e completa com zero."""
@@ -215,6 +236,31 @@ def _fatores_vna(liquidacoes: pd.DatetimeIndex, ipca: pd.Series | None) -> pd.Se
     return pd.Series(out)
 
 
+def _ntnb_do_selic(inicio, fim, negocios, ipca, prazo_minimo: float, calendario_vigente: bool):
+    """Os negócios de NTN-B que entram na curva, com prazos, fluxos, cotação, taxa e peso de cada linha."""
+    from ..dados import negociacoes_selic
+    from ..titulos import NTNB, _grade_de_fluxos, _taxas_vetor
+
+    ini = calendario.dia_util_ou_seguinte(_uma(inicio))
+    fim_ = ini if fim is None else _uma(fim)
+    liq0, liq1 = calendario.somar_dias_uteis(ini, 1), calendario.somar_dias_uteis(calendario.dia_util_ou_anterior(fim_), 1)
+    if negocios is None:
+        negocios = negociacoes_selic(liq0, liq1)
+    b = negocios[(negocios["codigo"] == "760199") & (negocios["pu_medio"] > 0)
+                 & (negocios["vencimento"] > negocios["liquidacao"])
+                 & negocios["liquidacao"].between(liq0, liq1)].reset_index(drop=True)
+    if b.empty:
+        return None
+    fator = _fatores_vna(pd.DatetimeIndex(b["liquidacao"]), ipca)
+    cot = (b["pu_medio"] / (b["vna"] * b["liquidacao"].map(fator))).to_numpy()
+    T, C = _grade_de_fluxos(NTNB, b["liquidacao"], b["vencimento"], vigente=calendario_vigente)
+    y = _taxas_vetor(T, C, cot)
+    usar = (y > -0.05) & (y < 0.60) & ((b["vencimento"] - b["liquidacao"]).dt.days / 365.25 >= prazo_minimo).to_numpy()
+    b, T, C, cot, y = b[usar].reset_index(drop=True), T[usar], C[usar], cot[usar], y[usar]
+    pesos = np.minimum(b["operacoes"].fillna(1).to_numpy(), 20).astype(float)
+    return b, T, C, cot, y, pesos
+
+
 def curvas_ntnb(
     inicio,
     fim=None,
@@ -248,27 +294,11 @@ def curvas_ntnb(
     parâmetro de 2026 no ponto de 12 anos em 6,10%, o número publicado, com erro quadrático médio de
     0,9 ponto-base de 2 a 30 anos. Com o calendário de hoje, sai 6,11%, o número do artigo.
     """
-    from ..dados import negociacoes_selic
-    from ..titulos import NTNB, _grade_de_fluxos, _taxas_vetor
-
-    ini = calendario.dia_util_ou_seguinte(_uma(inicio))
-    fim_ = ini if fim is None else _uma(fim)
-    liq0, liq1 = calendario.somar_dias_uteis(ini, 1), calendario.somar_dias_uteis(calendario.dia_util_ou_anterior(fim_), 1)
-    if negocios is None:
-        negocios = negociacoes_selic(liq0, liq1)
-    b = negocios[(negocios["codigo"] == "760199") & (negocios["pu_medio"] > 0)
-                 & (negocios["vencimento"] > negocios["liquidacao"])
-                 & negocios["liquidacao"].between(liq0, liq1)].reset_index(drop=True)
     colunas = ["b0", "b1", "b2", "b3", "tau1", "tau2", "titulos", "erro", "liquidacao"]
-    if b.empty:
+    pronto = _ntnb_do_selic(inicio, fim, negocios, ipca, prazo_minimo, calendario_vigente)
+    if pronto is None:
         return pd.DataFrame(columns=colunas, index=pd.DatetimeIndex([], name="data"))
-    fator = _fatores_vna(pd.DatetimeIndex(b["liquidacao"]), ipca)
-    cot = (b["pu_medio"] / (b["vna"] * b["liquidacao"].map(fator))).to_numpy()
-    T, C = _grade_de_fluxos(NTNB, b["liquidacao"], b["vencimento"], vigente=calendario_vigente)
-    y = _taxas_vetor(T, C, cot)
-    usar = (y > -0.05) & (y < 0.60) & ((b["vencimento"] - b["liquidacao"]).dt.days / 365.25 >= prazo_minimo).to_numpy()
-    b, T, C, cot = b[usar].reset_index(drop=True), T[usar], C[usar], cot[usar]
-    pesos = np.minimum(b["operacoes"].fillna(1).to_numpy(), 20).astype(float)
+    b, T, C, cot, _, pesos = pronto
     linhas, datas = [], []
     for liq, idx in b.groupby("liquidacao").indices.items():
         if len(idx) < minimo_titulos:
@@ -291,4 +321,50 @@ def curva_ntnb(data, **kw) -> Svensson:
                     erro=float(r.erro))
 
 
-__all__ = ["Svensson", "svensson", "ajustar_svensson", "taxas_zero", "curvas_ntnb", "curva_ntnb", "TAUS1", "TAUS2"]
+def residuos_ntnb(
+    data,
+    *,
+    negocios: pd.DataFrame | None = None,
+    ipca: pd.Series | None = None,
+    prazo_minimo: float = 1.0,
+    minimo_titulos: int = 5,
+    calendario_vigente: bool = True,
+) -> pd.DataFrame:
+    """As NTN-B negociadas num pregão, com a taxa de cada uma e a taxa que a curva do dia daria a ela.
+
+    A curva é a mesma de :func:`curva_ntnb` com os mesmos argumentos. Para cada vencimento, a taxa da
+    curva é a taxa interna do preço que a curva dá aos fluxos do título, então ``residuo`` compara duas
+    taxas do mesmo título. Resíduo positivo quer dizer título negociado acima da curva, ou seja, mais
+    barato que os vizinhos.
+
+    Colunas: ``vencimento``, ``prazo`` (anos de 252 até o vencimento), ``duration`` (Macaulay, em
+    anos), ``taxa`` (a do PU médio), ``taxa_curva``, ``residuo`` (pontos-base), ``operacoes`` e
+    ``quantidade``. ``attrs["data"]`` guarda o pregão, e ``attrs["curva"]``, a :class:`Svensson`. O
+    gráfico é :func:`qbr.graficos.curva` com ``residuos=``.
+    """
+    pronto = _ntnb_do_selic(data, data, negocios, ipca, prazo_minimo, calendario_vigente)
+    dia = calendario.dia_util_ou_seguinte(_uma(data))
+    if pronto is None or len(pronto[0]) < minimo_titulos:
+        raise ValueError(f"sem negócios suficientes de NTN-B para ajustar a curva de {dia:%d/%m/%Y}")
+    b, T, C, cot, y, pesos = pronto
+    c = ajustar_svensson(T, C, cot, pesos=pesos)
+    if c is None:
+        raise ValueError(f"nenhuma curva razoável para os negócios de {dia:%d/%m/%Y}")
+    y_curva = _taxas_internas(T, C, c.preco(T, C))
+    f = (1 + y)[:, None] ** (-T)
+    tabela = pd.DataFrame({
+        "vencimento": b["vencimento"],
+        "prazo": T.max(1),
+        "duration": (C * T * f).sum(1) / (C * f).sum(1),
+        "taxa": y,
+        "taxa_curva": y_curva,
+        "residuo": (y - y_curva) * 1e4,
+        "operacoes": b["operacoes"],
+        "quantidade": b["quantidade"],
+    }).sort_values("vencimento").reset_index(drop=True)
+    tabela.attrs.update(data=dia, curva=c)
+    return tabela
+
+
+__all__ = ["Svensson", "svensson", "ajustar_svensson", "taxas_zero", "curvas_ntnb", "curva_ntnb", "residuos_ntnb",
+           "TAUS1", "TAUS2"]

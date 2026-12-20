@@ -7,7 +7,8 @@ Módulos:
 - ``qbr.calendario``: feriados nacionais, dias úteis e base 252.
 - ``qbr.juros``: CDI diário e acumulado, % do CDI contra CDI+, curva de Svensson e modelos de
   Vasicek e CIR.
-- ``qbr.titulos``: preço, taxa, fluxos, VNA e duration dos títulos públicos federais.
+- ``qbr.titulos``: preço, taxa, fluxos, VNA, duration e convexidade dos títulos públicos federais.
+- ``qbr.graficos``: um gráfico para cada análise, num estilo só (pede ``pip install "qbr[graficos]"``).
 
 Exemplo::
 
@@ -17,8 +18,17 @@ Exemplo::
 """
 from __future__ import annotations
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 from . import calendario, dados, juros, titulos  # noqa: E402
 
 __all__ = ["calendario", "dados", "juros", "titulos", "__version__"]
+
+
+def __getattr__(nome: str):
+    # qbr.graficos só carrega o matplotlib quando é usado
+    if nome == "graficos":
+        import importlib
+
+        return importlib.import_module(".graficos", __name__)
+    raise AttributeError(f"o módulo 'qbr' não tem '{nome}'")

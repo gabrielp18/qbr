@@ -20,6 +20,10 @@
   ·
   <a href="https://github.com/gabrielp18/qbr#o-que-tem-em-cada-módulo"><b>Módulos</b></a>
   ·
+  <a href="https://github.com/gabrielp18/qbr#gráficos"><b>Gráficos</b></a>
+  ·
+  <a href="https://github.com/gabrielp18/qbr#notebooks"><b>Notebooks</b></a>
+  ·
   <a href="https://github.com/gabrielp18/qbr#como-conferi"><b>Testes</b></a>
   ·
   <a href="https://github.com/gabrielp18/qbr/blob/main/CHANGELOG.md"><b>Mudanças</b></a>
@@ -33,13 +37,15 @@ O qbr é o pacote Python com as contas que eu repetia em quase todo estudo que p
 
 A versão 0.1 trouxe as séries do Banco Central (SGS, Focus e PTAX), o calendário de dias úteis na base 252 e as contas do CDI. A versão 0.2 acrescenta os títulos públicos federais, com preço, taxa, fluxos e VNA que batem com o Tesouro Direto e com o Selic, a curva de juro real ajustada aos negócios com NTN-B e os modelos de Vasicek e CIR para o CDI.
 
+A versão 0.3 acrescenta a cada módulo as análises que costumo fazer em cima das contas, um gráfico para cada uma no mesmo estilo dos estudos do site e um notebook de exemplo rodado com dado real.
+
 ## Como instalar
 
 ```bash
 pip install qbr
 ```
 
-O pacote pede Python 3.10 ou mais novo e instala só numpy, pandas, requests e scipy, e o import é `qbr`. A versão em desenvolvimento, com o que ainda não saiu no PyPI, se instala direto do GitHub com `pip install "git+https://github.com/gabrielp18/qbr"`.
+O pacote pede Python 3.10 ou mais novo e instala só numpy, pandas, requests e scipy, e o import é `qbr`. Os gráficos usam o matplotlib, que entra com `pip install "qbr[graficos]"`. A versão em desenvolvimento, com o que ainda não saiu no PyPI, se instala direto do GitHub com `pip install "git+https://github.com/gabrielp18/qbr"`.
 
 ## Um exemplo com dado real
 
@@ -62,9 +68,10 @@ A função baixa o CDI diário do Banco Central, confere se não falta nenhum di
 | Módulo | Para que serve | Funções principais |
 | --- | --- | --- |
 | [`qbr.dados`](https://github.com/gabrielp18/qbr#dados-públicos) | Baixa dados do Banco Central, do Tesouro e do IBGE e guarda num cache em disco | `sgs`, `focus`, `ptax`, `negociacoes_selic`, `tesouro_direto`, `ipca_indice` |
-| [`qbr.calendario`](https://github.com/gabrielp18/qbr#calendário-de-dias-úteis) | Conta dias úteis de 2000 a 2099, os mesmos em que o CDI é apurado | `dias_uteis`, `prazo_em_anos`, `somar_dias_uteis` |
-| [`qbr.juros`](https://github.com/gabrielp18/qbr#contas-do-cdi) | Acumula o CDI, troca % do CDI por CDI + spread, ajusta a curva de juro real e estima Vasicek e CIR | `cdi_acumulado`, `spread_equivalente`, `curva_ntnb`, `vasicek`, `cir` |
-| [`qbr.titulos`](https://github.com/gabrielp18/qbr#títulos-públicos) | Calcula preço, taxa, fluxos, VNA e duration de LTN, NTN-F, NTN-B, LFT, Renda+ e Educa+ | `pu`, `taxa`, `fluxos`, `vna_ntnb`, `vna_lft` |
+| [`qbr.calendario`](https://github.com/gabrielp18/qbr#calendário-de-dias-úteis) | Conta dias úteis de 2000 a 2099, os mesmos em que o CDI é apurado | `dias_uteis`, `prazo_em_anos`, `somar_dias_uteis`, `dias_uteis_por_mes` |
+| [`qbr.juros`](https://github.com/gabrielp18/qbr#contas-do-cdi) | Acumula o CDI, troca % do CDI por CDI + spread, ajusta a curva de juro real e estima Vasicek e CIR | `cdi_acumulado`, `cdi_por_periodo`, `spread_equivalente`, `curva_ntnb`, `residuos_ntnb`, `vasicek`, `cir` |
+| [`qbr.titulos`](https://github.com/gabrielp18/qbr#títulos-públicos) | Calcula preço, taxa, fluxos, VNA, duration e convexidade de LTN, NTN-F, NTN-B, LFT, Renda+ e Educa+ | `pu`, `taxa`, `fluxos`, `sensibilidade`, `vna_ntnb`, `vna_lft` |
+| [`qbr.graficos`](https://github.com/gabrielp18/qbr#gráficos) | Desenha cada análise no matplotlib, em tema claro ou escuro, com os números em português | `curva`, `leque`, `preco_taxa`, `cdi_por_periodo`, `calendario` |
 
 ## Dados públicos
 
@@ -120,6 +127,7 @@ calendario.somar_dias_uteis("24/12/2026", 1)         # Timestamp('2026-12-28 00:
 - `datas_uteis(inicio, fim)` lista os dias úteis do período, com as duas pontas.
 - `eh_dia_util(data)`, `somar_dias_uteis(data, n)`, `dia_util_ou_seguinte(data)` e `dia_util_ou_anterior(data)` fazem o que o nome diz.
 - `feriados(ano_inicial, ano_final)` e `pascoa(ano)` dão as datas da regra.
+- `dias_uteis_por_mes(ano_inicial, ano_final)` monta a tabela de dias úteis de cada mês, com o total do ano (249 em 2026).
 - `vigente_em=` conta com o calendário que o mercado usava na data. A Lei 14.759, que criou o feriado de 20 de novembro, saiu em 22/12/2023, e até esse dia os prazos contavam o 20/11 de 2024 em diante como dia útil. Em 01/06/2023, a LTN de janeiro de 2029 tinha 1.403 dias úteis no preço do Tesouro Direto, e não os 1.399 do calendário de hoje.
 
 As datas podem entrar como `"2026-12-14"`, `"14/12/2026"`, `date`, `Timestamp` ou lista, e uma lista devolve um array.
@@ -133,6 +141,8 @@ No `qbr.juros`, toda taxa entra e sai em fração, de modo que 13,65% ao ano é 
 - `percentual_do_cdi(rentabilidade, inicio, fim)` diz quanto uma rentabilidade foi do CDI no mesmo período.
 - `spread_equivalente`, `percentual_equivalente`, `spread_aproximado` e `sensibilidade_do_spread` convertem uma cotação na outra, com a fórmula exata, a regra de bolso e quanto spread se perde por ponto de corte no CDI.
 - `taxa_diaria`, `taxa_anual`, `anualizar` e `fator` fazem as passagens entre dia, ano e período na base 252.
+- `cdi_por_periodo(inicio, fim, frequencia="ano")` junta o CDI de cada ano, trimestre ou mês, com os dias úteis, a taxa levada a 252 dias e a marca do período incompleto.
+- `tabela_equivalencia(percentuais, cdis)` monta a grade de CDI + spread equivalente a cada % do CDI, para cada nível de CDI.
 
 ## Títulos públicos
 
@@ -151,8 +161,9 @@ titulos.fluxos("Renda+", "2026-12-14", "2084-12-15")       # 240 parcelas mensai
 - `pu(titulo, taxa, data, vencimento, vna=None)` dá o preço unitário na data de liquidação, e `cotacao(...)` dá o mesmo preço em % do valor de face ou do VNA. Os títulos são LTN, NTN-F, NTN-B, NTN-B Principal, LFT, Renda+ e Educa+, pelo código ou pelo nome do Tesouro Direto, como `"Tesouro IPCA+ com Juros Semestrais"`.
 - `taxa(titulo, pu, data, vencimento, vna=None)` faz a conta inversa.
 - `fluxos(titulo, data, vencimento)` lista os pagamentos que faltam, com dias úteis, prazo em anos e valor em fração da base. Os cupons da NTN-F são de 10% ao ano em 1/1 e 1/7, os da NTN-B de 6% ao ano em 15/5 e 15/11 (ou 15/2 e 15/8), e o Renda+ e o Educa+ pagam 240 e 60 parcelas mensais que terminam no vencimento.
-- `duration`, `duration_modificada` e `dv01` dão a sensibilidade do preço à taxa, em anos de 252 dias úteis e em reais por ponto-base.
-- `vna_ntnb(data, projecao=None)` dá o VNA da NTN-B, do Renda+ e do Educa+, e `vna_lft(data)` dá o VNA da LFT, os dois com os dados do Banco Central e do IBGE.
+- `duration`, `duration_modificada` e `dv01` dão a sensibilidade do preço à taxa, em anos de 252 dias úteis e em reais por ponto-base, e `convexidade` dá a curvatura que a duration deixa de fora.
+- `sensibilidade(titulo, taxa, data, vencimento)` reprecifica o título para choques de −300 a +300 pontos-base e compara a variação do PU com a da duration e a da duration com convexidade. Na LTN de 2032 a 14,44%, um corte de 300 pontos-base sobe o PU em 14,26%, a duration diz 13,16% e a convexidade leva a 14,20%.
+- `vna_ntnb(data, projecao=None)` dá o VNA da NTN-B, do Renda+ e do Educa+, e `vna_lft(data)` dá o VNA da LFT, os dois com os dados do Banco Central e do IBGE. `vnas_ntnb(inicio, fim)` dá o VNA de cada dia 15.
 
 <details>
 <summary>Como o VNA é calculado</summary>
@@ -181,9 +192,59 @@ v.meia_vida                           # 2.95, em anos
 v.pu(r.iloc[-1], 1265 / 252)          # 568.80 pela LTN de 2032, que o Tesouro Direto vendia a 508,09
 ```
 
+- `residuos_ntnb(data)` compara, para cada NTN-B do pregão, a taxa negociada com a que a curva dá aos mesmos fluxos, em pontos-base. Em 17/12/2026, o maior resíduo foi o da NTN-B de agosto de 2040, 11,5 pontos-base abaixo da curva. `Svensson.componentes` separa a taxa de cada prazo em nível, inclinação e as duas curvaturas.
 - `curvas_ntnb(inicio, fim)` ajusta uma curva por pregão, com os negócios do título inteiro no Selic, peso pelo número de operações (até 20) e títulos com mais de um ano. Os dias úteis contam com o calendário em vigor em cada data, e o VNA segue a mesma regra do `vna_ntnb`. `curva_ntnb(data)` devolve a curva de um dia, e `taxas_zero(curvas, prazos)` monta a tabela de taxas por prazo.
 - `ajustar_svensson(prazos, fluxos, precos)` ajusta a curva a qualquer conjunto de títulos, numa grade de pares de decaimento, e cai para Nelson-Siegel com menos de sete títulos. O objeto `Svensson` dá a taxa zero, o fator de desconto, a taxa a termo e o preço de um fluxo.
-- `vasicek(r, dt=1/12)` e `cir(r, dt=1/12)` estimam os dois modelos numa série de juro contínuo e devolvem um `ModeloDeJuro`, com meia-vida, média e desvio esperados, PU de título sem cupom e a média de longo prazo implícita num conjunto de preços (`theta_implicito`). `juro_continuo(taxa_diaria)` passa o CDI diário para juro contínuo ao ano.
+- `vasicek(r, dt=1/12)` e `cir(r, dt=1/12)` estimam os dois modelos numa série de juro contínuo e devolvem um `ModeloDeJuro`, com meia-vida, média e desvio esperados, PU de título sem cupom e a média de longo prazo implícita num conjunto de preços (`theta_implicito`). `juro_continuo(taxa_diaria)` passa o CDI diário para juro contínuo ao ano. `distribuicao(r0, prazos)` dá os quantis exatos do juro em cada prazo, normal no Vasicek e qui-quadrado não central no CIR, e `simular(r0, anos)` sorteia trajetórias pela transição exata, sem erro de discretização.
+
+## Gráficos
+
+O `qbr.graficos` desenha cada análise no matplotlib, num estilo só. Toda função devolve o `Axes`, aceita `titulo`, `subtitulo`, `fonte`, `ax` e `tema` e escreve os números em português. As cores seguem uma ordem fixa, conferida para que séries vizinhas continuem distintas para quem tem daltonismo, e o tema escuro tem as próprias cores.
+
+```python
+from qbr import graficos, juros
+
+c = juros.curva_ntnb("2026-12-17")
+ax = graficos.curva(c, residuos=juros.residuos_ntnb("2026-12-17"))
+graficos.salvar(ax, "curva.png")
+
+r = juros.juro_continuo(juros.cdi_diario("2003-01-01", "2026-12-14"))
+mensal = r.groupby(r.index.to_period("M")).last()
+with graficos.tema("escuro"):
+    graficos.leque(juros.vasicek(mensal), r.iloc[-1], historico=mensal["2016":])
+```
+
+<p align="center">
+  <img alt="Curva de juro real das NTN-B em 17/12/2026, com a taxa zero, a taxa a termo e os 13 títulos negociados" src="https://raw.githubusercontent.com/gabrielp18/qbr/main/assets/graficos/curva_ntnb.png" width="49%">
+  <img alt="Vasicek estimado no CDI desde 2003, com o histórico desde 2016, o juro esperado, as faixas de 50% e 90% e trajetórias sorteadas" src="https://raw.githubusercontent.com/gabrielp18/qbr/main/assets/graficos/vasicek_cdi.png" width="49%">
+</p>
+<p align="center">
+  <img alt="Preço e taxa da LTN de janeiro de 2032, com a aproximação pela duration" src="https://raw.githubusercontent.com/gabrielp18/qbr/main/assets/graficos/preco_taxa_ltn.png" width="49%">
+  <img alt="CDI de cada ano de 2011 a 2026, com 2026 marcado como período incompleto" src="https://raw.githubusercontent.com/gabrielp18/qbr/main/assets/graficos/cdi_por_ano.png" width="49%">
+</p>
+
+| Módulo | Gráficos |
+| --- | --- |
+| `qbr.dados` | `serie` (qualquer série, uma ou várias colunas), `focus` (expectativas por coleta) |
+| `qbr.calendario` | `calendario` (dias úteis e feriados de um ano) |
+| `qbr.juros` | `cdi_por_periodo`, `equivalencia_cdi`, `curva`, `componentes_curva`, `historico_curva`, `leque`, `estrutura_modelo` |
+| `qbr.titulos` | `fluxos`, `preco_taxa` |
+
+`usar_tema` e `tema` trocam o tema, `salvar` grava em PNG, SVG ou PDF e `Tema` monta um tema com outras cores.
+
+## Notebooks
+
+A pasta [`notebooks`](https://github.com/gabrielp18/qbr/tree/main/notebooks) tem um notebook por módulo, salvos com as saídas e rodados com dado público. Juntos, eles usam todas as funções e todos os métodos públicos do pacote, e um teste confere isso.
+
+| Notebook | O que mostra |
+| --- | --- |
+| [01_dados](https://github.com/gabrielp18/qbr/blob/main/notebooks/01_dados.ipynb) | SGS, Focus, PTAX, Tesouro Direto, negócios no Selic e número-índice do IPCA |
+| [02_calendario](https://github.com/gabrielp18/qbr/blob/main/notebooks/02_calendario.ipynb) | Feriados, dias úteis, prazos e o calendário de antes do feriado de 20 de novembro |
+| [03_cdi](https://github.com/gabrielp18/qbr/blob/main/notebooks/03_cdi.ipynb) | CDI acumulado, % do CDI contra CDI + spread e o CDI de cada ano e de cada mês |
+| [04_titulos](https://github.com/gabrielp18/qbr/blob/main/notebooks/04_titulos.ipynb) | PU, taxa, fluxos, conferência com o Tesouro Direto, duration, convexidade e VNA |
+| [05_curva_ntnb](https://github.com/gabrielp18/qbr/blob/main/notebooks/05_curva_ntnb.ipynb) | Curva de juro real, resíduo de cada NTN-B e a curva de cada pregão |
+| [06_vasicek_cir](https://github.com/gabrielp18/qbr/blob/main/notebooks/06_vasicek_cir.ipynb) | Vasicek e CIR no CDI, distribuição do juro, simulação e preço da LTN |
+| [07_graficos](https://github.com/gabrielp18/qbr/blob/main/notebooks/07_graficos.ipynb) | Temas, arquivos, vários gráficos numa figura e um tema próprio |
 
 ## Como conferi
 
@@ -194,6 +255,8 @@ pip install -e ".[teste]"
 pytest
 pytest --rede
 ```
+
+Os testes também conferem o padrão de cada módulo, descrito em [CONTRIBUTING.md](https://github.com/gabrielp18/qbr/blob/main/CONTRIBUTING.md). Toda função pública precisa aparecer num notebook, todo notebook precisa estar rodado de cima a baixo e sem erro e todo gráfico precisa de teste nos dois temas.
 
 Sem rede, os testes usam uma amostra do Tesouro Direto e do Selic que fica na pasta `tests/dados`, como as fontes publicaram, e conferem estes números.
 
@@ -211,6 +274,7 @@ Com `--rede`, os testes conferem também estes números.
 - A série do CDI, igual dia a dia à que o notebook 05 do repositório quantitativo-brasil baixou.
 - O CDI diário contra o CDI anualizado da série 4389, com diferença máxima de 0,0002 ponto.
 - A PTAX de fechamento contra a série 1 do SGS em todos os dias de 2025.
+- Os sete notebooks, rodados do começo ao fim.
 
 ## Licença
 

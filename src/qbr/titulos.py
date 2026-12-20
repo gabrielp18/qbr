@@ -262,6 +262,48 @@ def dv01(titulo_: str, taxa_, data, vencimento, *, vna=None) -> float:
     return float(base * np.sum(t * v * (1 + y) ** (-t - 1)) * 1e-4)
 
 
+def convexidade(titulo_: str, taxa_, data, vencimento) -> float:
+    """Convexidade em anos ao quadrado: ``sum(t (t + 1) VP) / (VP total x (1 + taxa)²)``, com ``t`` em anos de 252.
+
+    Junto com a duration modificada ``D``, dá a variação do preço para um choque ``dy`` na taxa:
+    ``-D dy + C dy² / 2``. O segundo termo é sempre positivo, então o preço sobe mais quando a taxa
+    cai do que desce quando ela sobe na mesma medida.
+    """
+    f = fluxos(titulo_, data, vencimento)
+    t, v = f["prazo"].to_numpy(), f["valor"].to_numpy()
+    y = float(taxa_)
+    w = v * (1 + y) ** (-t)
+    return float(np.sum(w * t * (t + 1)) / (np.sum(w) * (1 + y) ** 2))
+
+
+def sensibilidade(titulo_: str, taxa_, data, vencimento, *, choques=None, vna=None) -> pd.DataFrame:
+    """PU do título para choques na taxa, comparado com a aproximação pela duration e pela convexidade.
+
+    ``choques`` são pontos-base somados a ``taxa_`` (de -300 a +300, de 25 em 25, se não vierem). Cada
+    PU sai de :func:`pu`, com os arredondamentos do Tesouro. Colunas: ``choque_pb``, ``taxa``, ``pu``,
+    ``variacao`` (a do PU, em fração), ``variacao_duration`` (``-D dy``) e ``variacao_convexidade``
+    (``-D dy + C dy² / 2``). ``attrs`` guarda o título, as datas, a duration modificada e a
+    convexidade. O gráfico é :func:`qbr.graficos.preco_taxa`.
+    """
+    cod = titulo(titulo_)
+    choques = np.arange(-300, 301, 25) if choques is None else np.asarray(choques)
+    if _usa_vna(cod) and vna is None:
+        vna = vna_lft(data) if cod == LFT else vna_ntnb(data)
+    y = float(taxa_)
+    p0 = pu(cod, y, data, vencimento, vna=vna)
+    dm, cx = duration_modificada(cod, y, data, vencimento), convexidade(cod, y, data, vencimento)
+    linhas = []
+    for c in choques:
+        dy = float(c) / 1e4
+        p = pu(cod, round(y + dy, 10), data, vencimento, vna=vna)
+        linhas.append((float(c), round(y + dy, 10), p, p / p0 - 1, -dm * dy, -dm * dy + cx * dy**2 / 2))
+    tabela = pd.DataFrame(linhas, columns=["choque_pb", "taxa", "pu", "variacao", "variacao_duration",
+                                           "variacao_convexidade"])
+    tabela.attrs.update(titulo=cod, data=_uma(data), vencimento=_uma(vencimento), taxa=y, pu=p0,
+                        duration_modificada=dm, convexidade=cx)
+    return tabela
+
+
 # ----------------------------------------------------------------------------- VNA
 
 
@@ -358,6 +400,34 @@ def vna_ntnb(data, *, projecao: float | None = None, indice: pd.Series | None = 
         return float(_tr(v15 * (1 + _dec(p) / 100) ** expoente, 6))
 
 
+def vnas_ntnb(inicio=None, fim=None, *, indice: pd.Series | None = None) -> pd.Series:
+    """VNA da NTN-B em cada dia 15 de ``inicio`` a ``fim``, pela mesma regra de :func:`vna_ntnb`.
+
+    Sem ``inicio``, começa em 15/07/2000, e sem ``fim``, vai até o último dia 15 que o número-índice
+    do IPCA já publicado permite calcular. ``indice`` aceita o número-índice já baixado
+    (:func:`qbr.dados.ipca_indice`).
+    """
+    if indice is None:
+        from .dados import ipca_indice
+
+        indice = ipca_indice()
+    idx = _por_mes(indice)
+    base = Decimal(repr(float(idx[pd.Period("2000-06", "M")])))
+    ini = max(_data(inicio), INICIO_VNA_NTNB) if inicio is not None else INICIO_VNA_NTNB
+    ultimo = (idx.index.max() + 1).to_timestamp().date().replace(day=15)
+    fim_ = min(_data(fim), ultimo) if fim is not None else ultimo
+    datas, valores = [], []
+    with localcontext() as c:
+        c.prec = _PRECISAO
+        for mes in pd.period_range(pd.Period(ini, "M"), pd.Period(fim_, "M"), freq="M"):
+            d = dt.date(mes.year, mes.month, 15)
+            if not ini <= d <= fim_ or (mes - 1) not in idx.index:
+                continue
+            datas.append(d)
+            valores.append(float(_tr(1000 * Decimal(repr(float(idx[mes - 1]))) / base, 6)))
+    return pd.Series(valores, index=pd.DatetimeIndex(datas, name="data"), name="vna")
+
+
 def vna_lft(data, *, selic: pd.Series | None = None) -> float:
     """VNA da LFT em ``data``: R$ 1.000 em 01/07/2000 corrigido pela Selic de cada dia útil antes de ``data``.
 
@@ -424,5 +494,5 @@ def _taxas_vetor(T: np.ndarray, C: np.ndarray, precos: np.ndarray, chute: float 
 __all__ = [
     "TITULOS", "NOMES_TESOURO_DIRETO", "LTN", "NTNF", "NTNB", "NTNB_PRINCIPAL", "LFT", "RENDA", "EDUCA",
     "CUPOM_NTNF", "CUPOM_NTNB", "titulo", "fluxos", "cotacao", "pu", "taxa", "duration", "duration_modificada",
-    "dv01", "vna_ntnb", "vna_lft", "DIA_DO_IPCA",
+    "dv01", "convexidade", "sensibilidade", "vna_ntnb", "vnas_ntnb", "vna_lft", "DIA_DO_IPCA",
 ]

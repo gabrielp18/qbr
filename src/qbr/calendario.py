@@ -199,7 +199,30 @@ def dia_util_ou_anterior(data):
     return _saida_datas(np.busday_offset(d, 0, roll="backward", busdaycal=_CAL), esc)
 
 
+# ----------------------------------------------------------------------------- análises
+
+
+def dias_uteis_por_mes(ano_inicial: int, ano_final: int | None = None, *, vigente_em=None) -> pd.DataFrame:
+    """Dias úteis de cada mês, com uma linha por ano, uma coluna por mês (1 a 12) e o total do ano em ``"ano"``.
+
+    2026 tem 249 dias úteis, e 2024 teve 253 no calendário de hoje e 254 no que valia até 22/12/2023
+    (``vigente_em="2023-12-22"``). O gráfico é :func:`qbr.graficos.calendario`.
+    """
+    fim = ano_inicial if ano_final is None else ano_final
+    if not (ANO_MIN <= ano_inicial <= fim <= ANO_MAX):
+        raise ValueError(f"o calendário vale de {ANO_MIN} a {ANO_MAX}")
+    cal = _calendario_de(vigente_em)
+    linhas = []
+    for ano in range(ano_inicial, fim + 1):
+        inicios = np.array([f"{ano}-{m:02d}-01" for m in range(1, 13)], dtype="datetime64[D]")
+        fins = np.r_[inicios[1:], np.datetime64(f"{ano + 1}-01-01")]
+        linhas.append(np.busday_count(inicios, fins, busdaycal=cal))
+    tabela = pd.DataFrame(linhas, index=pd.Index(range(ano_inicial, fim + 1), name="ano"), columns=range(1, 13))
+    tabela["ano"] = tabela.sum(axis=1)
+    return tabela
+
+
 __all__ = [
     "ANO_MIN", "ANO_MAX", "BASE", "LEI_20_DE_NOVEMBRO", "pascoa", "feriados", "eh_dia_util", "dias_uteis", "prazo_em_anos",
-    "datas_uteis", "somar_dias_uteis", "dia_util_ou_seguinte", "dia_util_ou_anterior",
+    "datas_uteis", "somar_dias_uteis", "dia_util_ou_seguinte", "dia_util_ou_anterior", "dias_uteis_por_mes",
 ]

@@ -199,3 +199,40 @@ def test_variacao_de_duas_casas_encadeada_erra_o_vna():
     for x in ipca:
         v = (v * (1 + Decimal(repr(x)) / 100)).quantize(Decimal("0.000001"), rounding=ROUND_DOWN)
     assert 0.03 < float(v) - 4790.185926 < 0.12
+
+
+def test_convexidade_da_ltn_e_a_formula_fechada():
+    t, y = cal.dias_uteis("2026-12-14", "2032-01-01") / 252, 0.1444
+    assert T.convexidade("LTN", y, "2026-12-14", "2032-01-01") == pytest.approx(t * (t + 1) / (1 + y) ** 2)
+
+
+def test_convexidade_e_a_segunda_derivada_do_preco():
+    f = T.fluxos("NTN-F", "2026-12-14", "2035-01-01")
+    t, v = f["prazo"].to_numpy(), f["valor"].to_numpy()
+
+    def preco(y):
+        return np.sum(v * (1 + y) ** -t)
+
+    y, h = 0.138, 1e-4
+    segunda = (preco(y + h) - 2 * preco(y) + preco(y - h)) / h**2 / preco(y)
+    assert T.convexidade("NTN-F", y, "2026-12-14", "2035-01-01") == pytest.approx(segunda, rel=1e-5)
+
+
+def test_sensibilidade():
+    s = T.sensibilidade("LTN", 0.1444, "2026-12-14", "2032-01-01")
+    assert len(s) == 25 and s["choque_pb"].iloc[0] == -300 and s["choque_pb"].iloc[-1] == 300
+    zero = s[s["choque_pb"] == 0].iloc[0]
+    assert zero["pu"] == 508.099181 and zero["variacao"] == 0 and s.attrs["pu"] == 508.099181
+    # a convexidade fecha quase toda a distância entre a reta da duration e o preço
+    for _, r in s[s["choque_pb"].abs() == 300].iterrows():
+        assert abs(r["variacao_convexidade"] - r["variacao"]) < abs(r["variacao_duration"] - r["variacao"]) / 5
+    assert s["variacao"].iloc[0] > -s["variacao"].iloc[-1]  # o preço sobe mais do que cai
+    b = T.sensibilidade("NTN-B", 0.0729, "2026-12-15", "2050-08-15", choques=[0], vna=4790.185926)
+    assert b["pu"].iloc[0] == T.pu("NTN-B", 0.0729, "2026-12-15", "2050-08-15", vna=4790.185926)
+
+
+def test_vnas_ntnb_sao_os_do_selic():
+    v = T.vnas_ntnb("2026-08-01", indice=indice())
+    assert {d.strftime("%Y-%m-%d"): x for d, x in v.items()} == VNA_SELIC
+    meio = T.vnas_ntnb("2026-09-01", "2026-10-20", indice=indice())
+    assert meio.index.strftime("%d/%m").tolist() == ["15/09", "15/10"]
