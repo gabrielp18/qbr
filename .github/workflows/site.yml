@@ -1,4 +1,5 @@
-# Constrói o site do qbr e publica no GitHub Pages (https://gabrielp18.github.io/qbr/).
+# Constrói o site do qbr e publica no GitHub Pages, em https://qbr.gabrielppires.com/ (domínio
+# configurado em Settings → Pages, com um CNAME qbr → gabrielp18.github.io no DNS do gabrielppires.com).
 # A referência sai das docstrings da última versão publicada (a tag v* mais recente), e as
 # páginas escritas à mão saem de site/ no ramo main. Assim o site nunca documenta uma função
 # que ainda não está no PyPI.

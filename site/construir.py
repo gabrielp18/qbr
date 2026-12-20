@@ -28,13 +28,14 @@ import shutil
 import tokenize
 from decimal import Decimal
 from pathlib import Path
+from urllib.parse import urlparse
 
 import qbr
 from conferido import CONFERIDO
 
 AQUI = Path(__file__).resolve().parent
 REPO = AQUI.parent
-URL = "https://gabrielp18.github.io/qbr/"
+URL = "https://qbr.gabrielppires.com/"
 GITHUB = "https://github.com/gabrielp18/qbr"
 PYPI = "https://pypi.org/project/qbr/"
 VERSAO = qbr.__version__
@@ -840,7 +841,8 @@ def construir(saida: Path) -> None:
 
     # página de erro, com endereços absolutos porque o GitHub a serve em qualquer caminho
     erro = (paginas_src / "404.html").read_text(encoding="utf-8")
-    (saida / "404.html").write_text(preencher(erro, {"base": "/qbr/", "versao": esc(VERSAO)}),
+    base = urlparse(URL).path or "/"
+    (saida / "404.html").write_text(preencher(erro, {"base": base, "versao": esc(VERSAO)}),
                                     encoding="utf-8", newline="\n")
 
     # arquivos estáticos e imagens do repositório
