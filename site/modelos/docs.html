@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{titulo}} · qbr {{versao}}</title>
+<meta name="description" content="{{descricao}}">
+<link rel="canonical" href="{{url}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{titulo}} · qbr">
+<meta property="og:description" content="{{descricao}}">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{url_site}}estatico/social-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="{{raiz}}estatico/favicon.png">
+<link rel="apple-touch-icon" href="{{raiz}}estatico/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{raiz}}estatico/docs.css">
+</head>
+<body data-raiz="{{raiz}}">
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo">
+  <div class="topo-dentro">
+    <a class="marca" href="{{raiz}}"><img src="{{raiz}}estatico/logo.jpg" alt="" width="34" height="34">qbr</a>
+    <span class="versao" title="Versão documentada">{{versao}}</span>
+    <nav class="topo-nav" aria-label="Seções">
+      <a href="{{raiz}}guia/"{{nav_guia}}>Guia</a>
+      <a href="{{raiz}}referencia/"{{nav_referencia}}>Referência</a>
+      <a href="{{raiz}}conferencia/"{{nav_conferencia}}>Como conferi</a>
+      <a href="{{raiz}}mudancas/"{{nav_mudancas}}>Mudanças</a>
+    </nav>
+    <div class="busca" role="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" id="busca" placeholder="Buscar função" aria-label="Buscar função" autocomplete="off" aria-controls="resultados" aria-expanded="false">
+      <kbd>/</kbd>
+      <ul id="resultados" class="resultados" role="listbox" hidden></ul>
+    </div>
+    <div class="externos">
+      <a href="https://github.com/gabrielp18/qbr">GitHub</a>
+      <a href="https://pypi.org/project/qbr/">PyPI</a>
+    </div>
+  </div>
+</header>
+
+<details class="menu-movel">
+  <summary>Menu</summary>
+  <nav class="lista-lateral" aria-label="Documentação">{{lateral}}</nav>
+</details>
+
+<div class="grade">
+  <aside class="lateral">
+    <nav class="lista-lateral" aria-label="Documentação">{{lateral}}</nav>
+  </aside>
+
+  <main id="conteudo">
+    <div class="conteudo">
+      <div class="trilha">{{trilha}}</div>
+      {{conteudo}}
+      <div class="rodape-pag">{{rodape}}</div>
+    </div>
+    <footer class="rodape-site">qbr {{versao}}, de <a href="https://gabrielppires.com/">Gabriel Pires</a>, sob licença MIT. O pacote não traz dado nenhum, e cada série é baixada da fonte na máquina de quem usa.</footer>
+  </main>
+
+  <aside class="nesta" aria-label="Nesta página">
+    <h2>Nesta página</h2>
+    <ul>{{nesta}}</ul>
+    {{editar}}
+  </aside>
+</div>
+
+<script src="{{raiz}}estatico/indice.js"></script>
+<script src="{{raiz}}estatico/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<h1>Como o VNA é calculado</h1>
+<p class="lede">O VNA é o valor da base sobre a qual o preço dos títulos indexados é calculado, e alguns centavos de erro nele aparecem em todo PU de NTN-B. Por isso conferi a conta contra o Selic e contra os preços do Tesouro Direto antes de colocá-la no pacote.</p>
+
+<h2 id="ntnb" class="secao">NTN-B, Renda+ e Educa+</h2>
+<p>No dia 15, o VNA da NTN-B é R$ 1.000 vezes a razão entre o número-índice do IPCA do mês anterior e o de junho de 2000, truncado na sexta casa. Encadear a variação mensal publicada, que tem duas casas, dá alguns centavos a mais que o VNA oficial, e por isso a função usa o número-índice do IBGE, da tabela 1737.</p>
+<p>Entre dois dias 15, o VNA anda pelo IPCA do mês em dias corridos. Quando o IPCA já saiu, a função usa o número divulgado. Antes da divulgação o mercado usa a projeção da ANBIMA, que o pacote não coleta, e a função usa a mediana mensal do Focus, que no período que testei errou o VNA em R$ 0,47 a R$ 1,22, em média. Quem tiver a projeção passa <code>projecao=</code> em % no mês.</p>
+<div class="codigo"><pre class="py">from qbr import titulos
+
+titulos.vna_ntnb("2026-12-15")</pre><div class="saida">4790.185926</div></div>
+<p>O IPCA é tratado como divulgado a partir do dia 10 do mês seguinte (<a href="{{raiz}}referencia/titulos/#DIA_DO_IPCA"><code>DIA_DO_IPCA</code></a>), e no mês em que sai antes disso, como setembro de 2026, divulgado em 09/10, o dia da divulgação fica com o Focus.</p>
+<div class="nota-caixa">O VNA dos dias 15 de agosto a dezembro de 2026 é igual ao do Selic, e nos dias 13 a 15 de cada mês, de setembro de 2021 a dezembro de 2026, bate na sexta casa com o que os preços do Tesouro Direto embutem.</div>
+
+<h2 id="lft" class="secao">LFT</h2>
+<p>O VNA da LFT parte de R$ 1.000 em 01/07/2000 e acumula a Selic de cada dia útil, com o fator truncado na 16ª casa e o VNA na sexta. Se faltar a Selic de algum dia útil, a função para com erro em vez de pular o dia.</p>
+<div class="nota-caixa">O VNA bate com o publicado no Selic em 1.430 de 1.432 dias de abril de 2021 a dezembro de 2026, e nos outros dois a diferença é menor que R$ 0,00001.</div>
+<p>As duas contas estão em <a href="{{raiz}}referencia/titulos/#vna_ntnb"><code>vna_ntnb</code></a> e <a href="{{raiz}}referencia/titulos/#vna_lft"><code>vna_lft</code></a>.</p>

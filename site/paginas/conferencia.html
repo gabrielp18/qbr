@@ -1,0 +1,33 @@
+<h1>Como conferi</h1>
+<p class="lede">Cada função tem teste, e os testes com dado real conferem o resultado contra um número que já publiquei ou contra outra série oficial. É isso que me deixa usar o pacote nos artigos sem refazer a conta à mão a cada vez.</p>
+
+<h2 id="rodar" class="secao">Como rodar os testes</h2>
+<p>Os testes que baixam dado da fonte só rodam com <code>--rede</code>. Sem rede, eles usam uma amostra do Tesouro Direto e do Selic que fica na pasta <code>tests/dados</code> do repositório, exatamente como as fontes publicaram.</p>
+<div class="codigo"><pre class="sh">git clone https://github.com/gabrielp18/qbr
+cd qbr
+pip install -e ".[teste]"
+pytest
+pytest --rede</pre></div>
+
+<h2 id="sem-rede" class="secao">O que os testes sem rede conferem</h2>
+<ul>
+  <li>O PU de compra e de venda de todas as LTN e NTN-F do Tesouro Direto em 01/06/2023, 26/12/2023 e 14/12/2026, calculado pela taxa publicada, igual ao centavo ao PU publicado. A primeira data só fecha com o calendário de antes da lei do 20 de novembro.</li>
+  <li>O PU das NTN-B, do Renda+ e do Educa+ nas mesmas datas, a no máximo um centavo do publicado com o VNA que as NTN-B Principal do dia embutem. Em 14/12/2026, o VNA que o pacote calcula fica dentro desse intervalo nas duas pontas.</li>
+  <li>O VNA da NTN-B nos dias 15 de agosto a dezembro de 2026, igual ao do Selic.</li>
+  <li>Uma curva de Svensson inventada, recuperada a partir dos preços que ela gera.</li>
+</ul>
+
+<h2 id="com-rede" class="secao">O que os testes com rede conferem</h2>
+<ul>
+  <li>A grade de spread equivalente do artigo <a href="https://gabrielppires.com/artigos/percentual-do-cdi-contra-cdi-mais/">O % do CDI carrega uma aposta no nível do juro</a>, com 24 valores e a regra de bolso, e o ciclo de 2023 a 2026, com fator de 1,5617 contra 1,5645 e R$ 2.846 de diferença.</li>
+  <li>Os números do artigo <a href="https://gabrielppires.com/artigos/cdi-volta-a-media-e-o-preco-da-ltn/">O CDI fecha metade da distância até a média em três anos, e a LTN é precificada por outra média</a>, com o Vasicek de meia-vida de 2,95 anos e média de 9,56%, o CIR de meia-vida de 4,94 anos, o PU de R$ 568,80 para a LTN de 2032 e a média implícita de 15,66% nos preços do Tesouro Direto.</li>
+  <li>A taxa parâmetro da PREVIC de 2026, refeita com a média de cinco anos das curvas diárias de NTN-B no Selic. Sai 6,10% no ponto de 12 anos, o número publicado, com erro quadrático médio abaixo de 1,5 ponto-base de 5 a 30 anos. Com o calendário de hoje para todas as datas, saem os 6,11% e a projeção de 6,61% para 2027 do artigo <a href="https://gabrielppires.com/artigos/regua-da-previc-sobe-em-2027/">A taxa parâmetro da PREVIC sobe para 6,61% em 2027</a>.</li>
+  <li>O VNA da LFT e o da NTN-B contra o VNA dos negócios no Selic, e o número-índice do IPCA do IBGE contra a variação mensal do SGS.</li>
+  <li>A série do CDI, igual dia a dia à que o notebook 05 do repositório quantitativo-brasil baixou.</li>
+  <li>O CDI diário contra o CDI anualizado da série 4389, com diferença máxima de 0,0002 ponto.</li>
+  <li>A PTAX de fechamento contra a série 1 do SGS em todos os dias de 2025.</li>
+  <li>Os dias com CDI no SGS de 2000 a 2026, exatamente iguais aos dias úteis do calendário.</li>
+</ul>
+
+<h2 id="na-referencia" class="secao">Onde isso aparece na referência</h2>
+<p>Na <a href="{{raiz}}referencia/">referência</a>, cada função que refaz um número publicado tem um quadro verde com o número e o nome do teste que confere, com link para o arquivo no GitHub. Quando um desses números muda, porque a fonte revisou o dado ou porque eu errei, o teste quebra antes de o pacote sair.</p>

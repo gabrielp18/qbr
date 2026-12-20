@@ -1,0 +1,60 @@
+# Constrói o site do qbr e publica no GitHub Pages (https://gabrielp18.github.io/qbr/).
+# A referência sai das docstrings da última versão publicada (a tag v* mais recente), e as
+# páginas escritas à mão saem de site/ no ramo main. Assim o site nunca documenta uma função
+# que ainda não está no PyPI.
+name: Site
+
+on:
+  push:
+    tags: ["v*"]
+    branches: [main]
+    paths:
+      - "site/**"
+      - ".github/workflows/site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    name: Construir o site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Separar o código da última versão publicada
+        run: |
+          TAG=$(git describe --tags --abbrev=0 --match 'v*')
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          git worktree add "$RUNNER_TEMP/versao" "$TAG"
+      - run: python -m pip install "$RUNNER_TEMP/versao[graficos]"
+      - name: Gerar as páginas e conferir os links
+        run: |
+          python site/construir.py --saida _site --codigo "$TAG" --fonte "$RUNNER_TEMP/versao"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  publicar:
+    name: Publicar no GitHub Pages
+    needs: construir
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - id: publicacao
+        uses: actions/deploy-pages@v5

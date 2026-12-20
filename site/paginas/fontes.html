@@ -1,0 +1,39 @@
+<h1>Cuidados com as fontes</h1>
+<p class="lede">Cada fonte pública tem um jeito próprio de responder, e quase todo erro que já cometi com dado do Banco Central ou do Tesouro veio de um desses detalhes. Estes são os que as funções do <a href="{{raiz}}referencia/dados/"><code>qbr.dados</code></a> já resolvem, para que ninguém precise descobrir de novo.</p>
+
+<h2 id="sgs" class="secao">SGS do Banco Central</h2>
+<ul>
+  <li>O SGS recusa pedido de série diária com mais de 10 anos e responde 404 quando a janela não tem dado. O <a href="{{raiz}}referencia/dados/#sgs"><code>sgs</code></a> pede por década e devolve série vazia nesse caso.</li>
+  <li>A meta da Selic vem preenchida até a próxima reunião do Copom quando se pede o fim da série, e nada passa da data de hoje.</li>
+  <li>Datas repetidas ficam com o último valor publicado.</li>
+</ul>
+
+<h2 id="focus" class="secao">Focus</h2>
+<ul>
+  <li>O recurso mensal do Focus se chama <code>ExpectativaMercadoMensais</code>, no singular, ao contrário dos outros.</li>
+  <li>O número do boletim usa as projeções dos últimos 30 dias, e o <a href="{{raiz}}referencia/dados/#focus"><code>focus</code></a> devolve essa base por padrão.</li>
+</ul>
+
+<h2 id="ptax" class="secao">PTAX</h2>
+<ul>
+  <li>A PTAX de antes de 01/07/1994 está na moeda da época, por isso o histórico padrão começa no Plano Real.</li>
+  <li>A PTAX de fechamento é a média de quatro consultas entre 10h e 13h, então tem uma autocorrelação que a cotação de mercado não tem. Ela também sai antes do fechamento da bolsa, e um sinal que cruze PTAX com preço de ação precisa de um dia de defasagem.</li>
+</ul>
+
+<h2 id="selic" class="secao">Negócios no Selic</h2>
+<ul>
+  <li>No arquivo do Selic, a data é a da liquidação, em geral o dia útil seguinte ao pregão.</li>
+  <li>A NTN-B aparece com três códigos, 760199 para o título inteiro, 760198 para o principal e 760197 para os cupons separados, e só o primeiro serve para a curva.</li>
+  <li>A coluna <code>vna</code> é o VNA do último dia 15 na NTN-B e o do próprio dia na LFT.</li>
+</ul>
+
+<h2 id="tesouro-direto" class="secao">Tesouro Direto</h2>
+<ul>
+  <li>A compra liquida no dia útil seguinte e a venda no mesmo dia, desde 13/09/2021. Antes, a venda também liquidava no dia seguinte.</li>
+  <li>O Tesouro Direto não liquida em 31/12, e a compra do dia 30 cai em janeiro, já depois do cupom da NTN-F.</li>
+  <li>Até 22/12/2023 o prazo conta com o 20 de novembro como dia útil, e a compra de 22/12/2023, que liquidou em 26/12, ainda usou o calendário antigo.</li>
+</ul>
+<p>Com essas datas, o PU publicado de LTN e NTN-F sai ao centavo da taxa publicada, e a conta está em <a href="{{raiz}}referencia/titulos/#pu"><code>titulos.pu</code></a>.</p>
+
+<h2 id="b3-anbima" class="secao">B3 e ANBIMA</h2>
+<p>Nenhuma função raspa site da B3 ou da ANBIMA, porque os termos de uso das duas proíbem coleta automatizada. Onde o mercado usa um número da ANBIMA, como a projeção de IPCA no VNA da NTN-B, a função aceita o número como argumento e, sem ele, usa a melhor alternativa pública, que vem descrita na própria função.</p>

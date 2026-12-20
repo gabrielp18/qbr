@@ -12,3 +12,6 @@ dist/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# site gerado por site/construir.py
+_site/

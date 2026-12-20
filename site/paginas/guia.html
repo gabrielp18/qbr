@@ -1,0 +1,50 @@
+<h1>Começar</h1>
+<p class="lede">O qbr junta num lugar só as contas que um analista do mercado brasileiro faz todo dia: baixar as séries do Banco Central, contar dias úteis na base 252, acumular o CDI, precificar títulos públicos e ajustar a curva de juros. Cada conta é uma chamada de função, com as mesmas convenções em todo o pacote.</p>
+<p>Cada função tem um teste que confere o resultado contra o número oficial ou contra um número que já publiquei, então dá para usar o pacote em produção e auditar qualquer conta.</p>
+
+<h2 id="instalar" class="secao">Instalação</h2>
+<div class="codigo"><pre class="sh">pip install qbr</pre></div>
+<p>O pacote pede Python 3.10 ou mais novo e instala só numpy, pandas, requests e scipy, e o import é <code>qbr</code>. A versão em desenvolvimento, com o que ainda não saiu no PyPI, se instala direto do GitHub com <code>pip install "git+https://github.com/gabrielp18/qbr"</code>.</p>
+
+<h2 id="exemplo" class="secao">Um exemplo com dado real</h2>
+<p>Em 02/08/2023, com o CDI em 13,65%, uma debênture a 110% do CDI rendia o mesmo que outra a CDI + 1,29%. Para saber quanto R$ 1 milhão em cada uma tinha rendido até 30/11/2026, bastam quatro linhas.</p>
+<div class="codigo"><pre class="py">from qbr import juros
+
+s = juros.spread_equivalente(1.10, 0.1365)    # 0.01287, ou CDI + 1,29%
+a = juros.cdi_acumulado("2023-08-02", "2026-11-30", percentual=1.10)
+b = juros.cdi_acumulado("2023-08-02", "2026-11-30", spread=s)
+print(round(1 + a, 4), round(1 + b, 4), round(1e6 * (b - a)))</pre><div class="saida">1.5617 1.5645 2846</div></div>
+<p>A função baixa o CDI diário do Banco Central, confere se não falta nenhum dia útil no período e acumula. Os três números são os do artigo <a href="https://gabrielppires.com/artigos/percentual-do-cdi-contra-cdi-mais/">O % do CDI carrega uma aposta no nível do juro</a>, e o mesmo exemplo está nos testes do pacote.</p>
+
+<h2 id="convencoes" class="secao">Convenções que valem para o pacote todo</h2>
+<p>As datas podem entrar como <code>"2026-12-14"</code>, <code>"14/12/2026"</code>, <code>date</code>, <code>Timestamp</code> ou <code>datetime64</code>. No calendário elas também entram em lista, e a lista devolve um array do mesmo tamanho, o que permite contar o prazo de uma carteira inteira numa chamada só.</p>
+<p>Toda taxa entra e sai em fração, de modo que 13,65% ao ano é <code>0.1365</code> e 110% do CDI é <code>1.10</code>. A exceção são as funções de <a href="{{raiz}}referencia/dados/"><code>qbr.dados</code></a>, que devolvem cada série como a fonte publica, com o CDI em % ao dia e o IPCA em % no mês, porque é assim que dá para comparar com o arquivo original.</p>
+<p>Os prazos contam dias úteis na base 252, de <code>inicio</code> (inclusive) a <code>fim</code> (exclusive), que é a convenção do fator DI e do preço dos títulos públicos. O calendário vai de 2000 a 2099, e as funções recusam datas fora dessa faixa, porque antes de 2000 o mercado fechou em dias que não seguem regra.</p>
+<p>O <code>qbr.dados</code> baixa da fonte, na máquina de quem usa, e guarda a resposta em <code>~/.cache/qbr</code> por 12 horas, ou na pasta da variável <code>QBR_CACHE</code>. Toda função aceita <code>cache=False</code>, e <a href="{{raiz}}referencia/dados/#limpar_cache"><code>limpar_cache()</code></a> apaga o que estiver guardado. Nenhuma função raspa site da B3 ou da ANBIMA, porque os termos de uso das duas proíbem coleta automatizada.</p>
+
+<h2 id="modulos" class="secao">Os quatro módulos</h2>
+<div class="tabela"><table>
+  <thead><tr><th>Módulo</th><th>Para que serve</th></tr></thead>
+  <tbody>
+    <tr><td><a href="{{raiz}}referencia/dados/"><code>qbr.dados</code></a></td><td>Baixa dados do Banco Central, do Tesouro e do IBGE e guarda num cache em disco.</td></tr>
+    <tr><td><a href="{{raiz}}referencia/calendario/"><code>qbr.calendario</code></a></td><td>Conta dias úteis de 2000 a 2099, os mesmos em que o CDI é apurado, com o calendário de antes ou depois da lei do 20 de novembro.</td></tr>
+    <tr><td><a href="{{raiz}}referencia/juros/"><code>qbr.juros</code></a></td><td>Acumula o CDI, troca % do CDI por CDI + spread, ajusta a curva de juro real e estima Vasicek e CIR.</td></tr>
+    <tr><td><a href="{{raiz}}referencia/titulos/"><code>qbr.titulos</code></a></td><td>Calcula preço, taxa, fluxos, VNA e duration de LTN, NTN-F, NTN-B, LFT, Renda+ e Educa+.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="mais-exemplos" class="secao">Mais três exemplos</h2>
+<p>O preço de um título do Tesouro sai com os arredondamentos da metodologia oficial, e por isso bate ao centavo com o que o Tesouro Direto publica.</p>
+<div class="codigo"><pre class="py">from qbr import titulos
+
+titulos.pu("LTN", 0.1444, "2026-12-14", "2032-01-01")</pre><div class="saida">508.099181</div></div>
+<p>O calendário conta com a regra que valia na data. Em 01/06/2023, antes da lei do 20 de novembro, a LTN de janeiro de 2029 tinha 1.403 dias úteis no preço do Tesouro Direto, e não os 1.399 do calendário de hoje.</p>
+<div class="codigo"><pre class="py">from qbr import calendario
+
+calendario.dias_uteis("2023-06-01", "2029-01-01", vigente_em="2023-06-01")</pre><div class="saida">1403</div></div>
+<p>A curva de juro real sai dos negócios com NTN-B registrados no Selic. Em 03/12/2026 foram 13 títulos, e a curva errou a taxa dos negócios em 3,1 pontos-base, em média.</p>
+<div class="codigo"><pre class="py">from qbr import juros
+
+c = juros.curva_ntnb("2026-12-03")
+round(c.taxa(12.0), 4)</pre><div class="saida">0.0729</div></div>
+<p>Cada função está descrita na <a href="{{raiz}}referencia/">referência</a>, com o número publicado contra o qual foi conferida.</p>

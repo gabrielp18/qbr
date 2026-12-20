@@ -10,6 +10,8 @@
 </p>
 
 <p align="center">
+  <a href="https://gabrielp18.github.io/qbr/"><b>Documentação</b></a>
+  ·
   <a href="https://gabrielppires.com/"><b>Site</b></a>
   ·
   <a href="https://github.com/gabrielp18/qbr#como-instalar"><b>Instalação</b></a>
