@@ -93,6 +93,7 @@
             <li><a href="{{raiz}}referencia/calendario/#dias_uteis">dias_uteis</a></li>
             <li><a href="{{raiz}}referencia/calendario/#prazo_em_anos">prazo_em_anos</a></li>
             <li><a href="{{raiz}}referencia/calendario/#somar_dias_uteis">somar_dias_uteis</a></li>
+            <li><a href="{{raiz}}referencia/calendario/#dias_uteis_por_mes">dias_uteis_por_mes</a></li>
             <li><a href="{{raiz}}referencia/calendario/#feriados">feriados</a></li>
           </ul>
         </div>
@@ -101,6 +102,7 @@
           <p>Acumula o CDI, troca % do CDI por CDI + spread, ajusta a curva de juro real e estima Vasicek e CIR.</p>
           <ul>
             <li><a href="{{raiz}}referencia/juros/#cdi_acumulado">cdi_acumulado</a></li>
+            <li><a href="{{raiz}}referencia/juros/#cdi_por_periodo">cdi_por_periodo</a></li>
             <li><a href="{{raiz}}referencia/juros/#spread_equivalente">spread_equivalente</a></li>
             <li><a href="{{raiz}}referencia/juros/#curva_ntnb">curva_ntnb</a></li>
             <li><a href="{{raiz}}referencia/juros/#vasicek">vasicek</a></li>
@@ -109,14 +111,46 @@
         </div>
         <div class="modulo">
           <a class="imp" href="{{raiz}}referencia/titulos/">from qbr import <b>titulos</b></a>
-          <p>Calcula preço, taxa, fluxos, VNA e duration de LTN, NTN-F, NTN-B, LFT, Renda+ e Educa+.</p>
+          <p>Calcula preço, taxa, fluxos, VNA, duration e convexidade de LTN, NTN-F, NTN-B, LFT, Renda+ e Educa+.</p>
           <ul>
             <li><a href="{{raiz}}referencia/titulos/#pu">pu</a></li>
             <li><a href="{{raiz}}referencia/titulos/#taxa">taxa</a></li>
             <li><a href="{{raiz}}referencia/titulos/#fluxos">fluxos</a></li>
+            <li><a href="{{raiz}}referencia/titulos/#sensibilidade">sensibilidade</a></li>
             <li><a href="{{raiz}}referencia/titulos/#vna_ntnb">vna_ntnb</a></li>
             <li><a href="{{raiz}}referencia/titulos/#vna_lft">vna_lft</a></li>
           </ul>
+        </div>
+      </div>
+      <div class="faixa-graficos">
+        <div class="faixa-texto">
+          <a class="imp" href="{{raiz}}referencia/graficos/">from qbr import <b>graficos</b></a>
+          <p>Desenha o resultado dos outros módulos num estilo só, em tema claro ou escuro, com os números em português. Toda função devolve o <code>Axes</code> do matplotlib, então dá para ajustar o que quiser antes de salvar.</p>
+          <p class="extra">Instala junto com o matplotlib: <code>pip install "qbr[graficos]"</code></p>
+        </div>
+        <ul class="faixa-funcoes">
+          <li><a href="{{raiz}}referencia/graficos/#serie">serie</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#focus">focus</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#calendario">calendario</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#cdi_por_periodo">cdi_por_periodo</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#equivalencia_cdi">equivalencia_cdi</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#curva">curva</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#componentes_curva">componentes_curva</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#historico_curva">historico_curva</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#leque">leque</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#estrutura_modelo">estrutura_modelo</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#fluxos">fluxos</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#preco_taxa">preco_taxa</a></li>
+        </ul>
+        <div class="faixa-figuras">
+          <figure>
+            <a href="{{raiz}}estatico/graficos/curva_ntnb.png"><img src="{{raiz}}estatico/graficos/curva_ntnb.png" width="1218" height="699" loading="lazy" alt="Curva de juro real das NTN-B em 17/12/2026, ajustada por Svensson a 13 títulos, com a taxa zero, a taxa a termo e os títulos negociados"></a>
+            <figcaption><code>graficos.curva</code> com as 13 NTN-B negociadas em 17/12/2026</figcaption>
+          </figure>
+          <figure>
+            <a href="{{raiz}}estatico/graficos/vasicek_cdi.png"><img src="{{raiz}}estatico/graficos/vasicek_cdi.png" width="1219" height="689" loading="lazy" alt="Vasicek estimado no CDI desde 2003, com o histórico desde 2016, o juro esperado, as faixas de 50% e 90% e trajetórias sorteadas"></a>
+            <figcaption><code>graficos.leque</code> do Vasicek estimado no CDI desde 2003</figcaption>
+          </figure>
         </div>
       </div>
     </div>

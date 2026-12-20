@@ -76,13 +76,28 @@ section > .largura > h2 { font-size: 30px; letter-spacing: -.02em; margin: 0 0 1
 .modulos { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--linha); }
 .modulo { padding: 26px 24px 8px 0; }
 .modulo + .modulo { padding-left: 24px; border-left: 1px solid var(--linha); }
-.modulo .imp { font: 14px var(--mono); color: var(--texto-2); text-decoration: none; display: inline-block; }
-.modulo .imp b { font-weight: 500; background: var(--gradiente); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.modulo .imp:hover b { text-decoration: underline; }
+.modulo .imp, .faixa-texto .imp { font: 14px var(--mono); color: var(--texto-2); text-decoration: none; display: inline-block; }
+.modulo .imp b, .faixa-texto .imp b { font-weight: 500; background: var(--gradiente); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.modulo .imp:hover b, .faixa-texto .imp:hover b { text-decoration: underline; }
 .modulo p { font-size: 15px; color: var(--texto); margin: 12px 0 16px; }
 .modulo ul { list-style: none; margin: 0; padding: 0; font: 13.5px/2 var(--mono); }
 .modulo li a { color: var(--texto-2); text-decoration: none; }
 .modulo li a:hover { color: #fff; }
+
+/* faixa do qbr.graficos, abaixo dos quatro módulos de conta */
+.faixa-graficos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; border-top: 1px solid var(--linha); padding-top: 26px; }
+.faixa-texto p { font-size: 15px; color: var(--texto); margin: 12px 0 0; max-width: 52ch; }
+.faixa-texto p.extra { color: var(--texto-2); font-size: 14px; }
+.faixa-texto p.extra code { white-space: nowrap; }
+.faixa-texto code { font-size: 13px; color: var(--texto); background: var(--painel); border: 1px solid var(--linha); border-radius: 6px; padding: 1px 6px; }
+.faixa-funcoes { list-style: none; margin: 34px 0 0; padding: 0; columns: 3; column-gap: 24px; font: 13.5px/2 var(--mono); }
+.faixa-funcoes a { color: var(--texto-2); text-decoration: none; }
+.faixa-funcoes a:hover { color: #fff; }
+.faixa-figuras { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
+.faixa-figuras figure { margin: 0; }
+.faixa-figuras img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--linha); }
+.faixa-figuras figcaption { font-size: 13.5px; color: var(--texto-2); margin-top: 10px; }
+.faixa-figuras figcaption code { color: var(--texto); }
 
 /* conferência */
 .tabela-conf { width: 100%; border-collapse: collapse; font-size: 15px; }
@@ -109,6 +124,8 @@ footer a:hover { text-decoration: underline; }
   .modulos { grid-template-columns: 1fr 1fr; }
   .modulo:nth-child(3) { padding-left: 0; border-left: 0; }
   .modulo:nth-child(n+3) { border-top: 1px solid var(--linha); }
+  .faixa-graficos { grid-template-columns: minmax(0, 1fr); }
+  .faixa-funcoes { margin-top: 20px; }
 }
 @media (max-width: 640px) {
   .largura { padding: 0 20px; }
@@ -116,6 +133,8 @@ footer a:hover { text-decoration: underline; }
   section { padding-top: 80px; }
   .modulos { grid-template-columns: 1fr; }
   .modulo, .modulo + .modulo { padding-left: 0; border-left: 0; border-top: 1px solid var(--linha); }
+  .faixa-funcoes { columns: 2; }
+  .faixa-figuras { grid-template-columns: minmax(0, 1fr); }
   .tabela-conf thead { display: none; }
   .tabela-conf tr { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--linha); padding: 12px 0; }
   .tabela-conf td { border: 0; padding: 4px 8px 4px 0; }

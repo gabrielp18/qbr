@@ -845,7 +845,10 @@ def construir(saida: Path) -> None:
 
     # arquivos estáticos e imagens do repositório
     for arq in (AQUI / "estatico").iterdir():
-        shutil.copy2(arq, saida / "estatico" / arq.name)
+        if arq.is_dir():
+            shutil.copytree(arq, saida / "estatico" / arq.name)
+        else:
+            shutil.copy2(arq, saida / "estatico" / arq.name)
     for arq in ("banner.jpg", "logo.jpg", "social-preview.jpg"):
         shutil.copy2(REPO / "assets" / arq, saida / "estatico" / arq)
     indice = json.dumps(indice_busca(api, alvos), ensure_ascii=False, separators=(",", ":"))
