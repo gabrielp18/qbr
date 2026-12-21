@@ -3,15 +3,21 @@
 # A referência sai das docstrings da última versão publicada (a tag v* mais recente), e as
 # páginas escritas à mão saem de site/ no ramo main. Assim o site nunca documenta uma função
 # que ainda não está no PyPI.
+#
+# Uma versão nova chega ao site quando o "Publicar no PyPI" termina sem erro. O site não sai
+# direto da tag porque o ambiente github-pages só aceita publicar a partir do main, e uma
+# execução disparada por workflow_run roda no main.
 name: Site
 
 on:
   push:
-    tags: ["v*"]
     branches: [main]
     paths:
       - "site/**"
       - ".github/workflows/site.yml"
+  workflow_run:
+    workflows: ["Publicar no PyPI"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -24,6 +30,7 @@ concurrency:
 jobs:
   construir:
     name: Construir o site
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
