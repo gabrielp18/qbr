@@ -258,3 +258,57 @@ def test_numeros_em_portugues():
     assert G.formatar(0.1365, "fracao") == "13,65%" and G.formatar(13.65, "%") == "13,65%"
     assert G.formatar(5.4, "R$") == "R$ 5,40" and G.formatar(-6.8, "pb", 1) == "−6,8 pb"
     assert G.formatar(1, "anos", 0) == "1 ano" and G.formatar(2.5, None, 1) == "2,5"
+
+
+def test_dts(tema):
+    tabela = qbr.credito.vol_por_faixa(qbr.credito.spreads_sinteticos(emissores=60, meses=36, semente=1), faixas=5)
+    ax = G.dts(tabela, fonte="Dado sintético.")
+    beta = qbr.estat.ols(np.log(tabela["desvio"]), np.log(tabela["spread"]), erro="classico").tabela.iloc[1]["coef"]
+    assert f"5 faixas, expoente de {G.numero(beta, 2)}" in textos(ax)
+    assert "proporcional ao spread (DTS)" in textos(ax) and "igual em todo nível" in textos(ax)
+    assert "pb" in ax.get_yticklabels()[1].get_text()
+
+
+def test_backtest_var(tema):
+    rng = np.random.default_rng(0)
+    r = pd.Series(rng.standard_t(4, 900) * 0.007, index=pd.bdate_range("2022-01-03", periods=900))
+    prev = qbr.risco.previsao_var(r, 0.99)
+    ax = G.backtest_var(prev)
+    k = qbr.risco.kupiec(prev["violacao"], 0.99)
+    assert f"{int(prev['violacao'].sum())} violações em 650 dias" in textos(ax)
+    assert f"Kupiec p = {G.numero(k['p_valor'], 3)}" in textos(ax)
+    assert legenda(ax) == ["retorno", "−VaR de 99%", "violação"] and "Backtest do VaR" in textos(ax)
+    ax = G.backtest_var(prev.loc["2024":], titulo="Recorte")  # o recorte mantém attrs e refaz a contagem
+    assert "−VaR de 99%" in legenda(ax) and f"em {G.numero(len(prev.loc['2024':]), 0)} dias" in textos(ax)
+
+
+def test_drawdown(tema):
+    valor = pd.Series([100, 110, 99, 120, 90, 96, 125, 100.0], index=pd.bdate_range("2026-01-05", periods=8))
+    ax = G.drawdown(valor, titulo="Queda")
+    assert "maior queda de 25,0%, de 08/jan/26 a 09/jan/26" in textos(ax) and "−25,0% em 09/jan/26" in textos(ax)
+    ax = G.drawdown(valor.pct_change().dropna(), retornos=True)
+    assert "maior queda de 25,0%" in textos(ax)
+
+
+def test_pvalores(tema):
+    rng = np.random.default_rng(1)
+    p = np.r_[rng.uniform(size=400), rng.beta(0.1, 8, size=100)]
+    ax = G.pvalores(p)
+    q = qbr.estat.qvalores(p)
+    assert f"500 testes, {int((q <= 0.10).sum())} com q-valor até 10%" in textos(ax)
+    assert f"π₀ = {G.numero(qbr.estat.pi0(p), 2)}" in textos(ax)
+    assert len(ax.patches) == 20
+    ax = G.pvalores(p, pi0=0.8, faixas=10)
+    assert "π₀ = 0,80" in textos(ax) and len(ax.patches) == 10
+
+
+def test_coeficientes(tema):
+    rng = np.random.default_rng(2)
+    x = pd.DataFrame({"a": rng.normal(size=300), "b": rng.normal(size=300)})
+    y = 1 + 0.5 * x["a"] - 0.3 * x["b"] + rng.normal(size=300)
+    regs = {"clássico": qbr.estat.ols(y, x, erro="classico"), "Newey-West": qbr.estat.ols(y, x)}
+    ax = G.coeficientes(regs)
+    assert legenda(ax) == ["clássico", "Newey-West"] and "300 observações" in textos(ax)
+    assert [t.get_text() for t in ax.get_yticklabels()] == ["a", "b"]  # sem a constante, na ordem da tabela
+    ax = G.coeficientes(regs["clássico"], variaveis=["b"])
+    assert [t.get_text() for t in ax.get_yticklabels()] == ["b"] and ax.get_legend() is None

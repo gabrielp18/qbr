@@ -40,7 +40,7 @@
   <div class="largura abertura">
     <div>
       <h1>As contas do mercado brasileiro, simples e fáceis de aplicar.</h1>
-      <p>O qbr junta num lugar só o que um analista do mercado financeiro calcula todo dia, dos dias úteis e do CDI acumulado até a curva de juros, os modelos de taxa e o risco de crédito dos FIDCs.</p>
+      <p>O qbr junta num lugar só o que um analista do mercado financeiro calcula todo dia, dos dias úteis e do CDI acumulado até a curva de juros, o risco de crédito dos FIDCs, o VaR e a estatística dos estudos.</p>
       <p>Os módulos e as funções estão prontos para entrar em produção e são auditáveis, porque cada resultado tem um teste que o confere contra o número oficial.</p>
       <div class="instalar">
         <code>pip install qbr</code>
@@ -123,14 +123,38 @@
         </div>
         <div class="modulo">
           <a class="imp" href="{{raiz}}referencia/credito/">from qbr import <b>credito</b></a>
-          <p>Monta o painel de FIDCs da CVM, divide a perda entre as cotas e ajusta e valida modelos de PD.</p>
+          <p>Monta o painel de FIDCs da CVM, ajusta e valida modelos de PD e mede o risco de spread.</p>
           <ul>
             <li><a href="{{raiz}}referencia/credito/#painel_fidc">painel_fidc</a></li>
-            <li><a href="{{raiz}}referencia/credito/#cascata_cotas">cascata_cotas</a></li>
             <li><a href="{{raiz}}referencia/credito/#merton">merton</a></li>
             <li><a href="{{raiz}}referencia/credito/#zspread">zspread</a></li>
+            <li><a href="{{raiz}}referencia/credito/#dts">dts</a></li>
             <li><a href="{{raiz}}referencia/credito/#ajustar_logit">ajustar_logit</a></li>
-            <li><a href="{{raiz}}referencia/credito/#bootstrap">bootstrap</a></li>
+            <li><a href="{{raiz}}referencia/credito/#var_spread">var_spread</a></li>
+          </ul>
+        </div>
+        <div class="modulo">
+          <a class="imp" href="{{raiz}}referencia/risco/">from qbr import <b>risco</b></a>
+          <p>Calcula VaR e ES por quatro métodos, faz o backtest deles e mede drawdown e Sharpe com erro-padrão.</p>
+          <ul>
+            <li><a href="{{raiz}}referencia/risco/#var_es">var_es</a></li>
+            <li><a href="{{raiz}}referencia/risco/#previsao_var">previsao_var</a></li>
+            <li><a href="{{raiz}}referencia/risco/#backtest">backtest</a></li>
+            <li><a href="{{raiz}}referencia/risco/#drawdown">drawdown</a></li>
+            <li><a href="{{raiz}}referencia/risco/#sharpe">sharpe</a></li>
+            <li><a href="{{raiz}}referencia/risco/#resumo_desempenho">resumo_desempenho</a></li>
+          </ul>
+        </div>
+        <div class="modulo">
+          <a class="imp" href="{{raiz}}referencia/estat/">from qbr import <b>estat</b></a>
+          <p>Roda regressão com erro-padrão robusto, bootstrap em blocos e testes de milhares de fundos de uma vez.</p>
+          <ul>
+            <li><a href="{{raiz}}referencia/estat/#ols">ols</a></li>
+            <li><a href="{{raiz}}referencia/estat/#bootstrap_blocos">bootstrap_blocos</a></li>
+            <li><a href="{{raiz}}referencia/estat/#ajustar_pvalores">ajustar_pvalores</a></li>
+            <li><a href="{{raiz}}referencia/estat/#pi0">pi0</a></li>
+            <li><a href="{{raiz}}referencia/estat/#qvalores">qvalores</a></li>
+            <li><a href="{{raiz}}referencia/estat/#alfas">alfas</a></li>
           </ul>
         </div>
       </div>
@@ -157,6 +181,11 @@
           <li><a href="{{raiz}}referencia/graficos/#roc">roc</a></li>
           <li><a href="{{raiz}}referencia/graficos/#cascata">cascata</a></li>
           <li><a href="{{raiz}}referencia/graficos/#dispersao">dispersao</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#dts">dts</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#backtest_var">backtest_var</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#drawdown">drawdown</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#coeficientes">coeficientes</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#pvalores">pvalores</a></li>
         </ul>
         <div class="faixa-figuras">
           <figure>

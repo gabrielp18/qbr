@@ -1,6 +1,6 @@
 # Notebooks de exemplo
 
-Cada notebook mostra um módulo do qbr com dado público baixado na hora, do Banco Central, do Tesouro Nacional, do IBGE e da CVM. Os arquivos estão salvos com as saídas de 20/12/2026, e dá para ler direto no GitHub sem rodar nada.
+Cada notebook mostra um módulo do qbr com dado público baixado na hora, do Banco Central, do Tesouro Nacional, do IBGE e da CVM. Os arquivos estão salvos com as saídas de 20 e 21/12/2026, e dá para ler direto no GitHub sem rodar nada. O notebook 13 é a exceção ao dado público: o spread de debênture, CRI e CRA não é aberto, e ele usa um painel sintético, marcado como tal no texto e em cada gráfico.
 
 | Notebook | O que mostra |
 | --- | --- |
@@ -14,6 +14,9 @@ Cada notebook mostra um módulo do qbr com dado público baixado na hora, do Ban
 | [08_fundos_cvm](08_fundos_cvm.ipynb) | Cadastro de fundos, cota diária contra o CDI, carteira dos fundos e preço das debêntures pela CDA, Informe Mensal dos FIDCs e o IF.data dos bancos |
 | [09_fidc](09_fidc.ipynb) | Painel de FIDCs, universo dos modelos, segmentos, correção dos rótulos de out/2026, subordinação, cascata de perdas e um teste de perda na sênior |
 | [10_risco_de_credito](10_risco_de_credito.ipynb) | Modelo de PD de FIDC fora da amostra, com AUC, KS, curva ROC, bootstrap por fundo e recalibração, Merton nas cotas e z-spread dos prefixados |
+| [11_risco_de_mercado](11_risco_de_mercado.ipynb) | VaR e ES do dólar pelos quatro métodos, backtest de 2001 a 2026 com Kupiec, Christoffersen e o semáforo de Basileia, calibração conformal, drawdown e Sharpe do Tesouro IPCA+ 2035 |
+| [12_estatistica](12_estatistica.ipynb) | Regressão com erro-padrão clássico, de White e de Newey-West, bootstrap em blocos do Sharpe, as cotas subordinadas de FIDC contra o CDI com q-valores e o Sharpe de cota suavizada |
+| [13_spread_de_credito](13_spread_de_credito.ipynb) | Painel sintético de spreads, leitura de um CSV, DTS, elasticidade da volatilidade, VaR de spread e o spread contra o default nos 12 meses seguintes |
 
 ## Para rodar
 

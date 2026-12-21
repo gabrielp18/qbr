@@ -1,4 +1,4 @@
-"""Gráficos de crédito: curva ROC de um modelo, cascata de perdas entre as cotas e dispersão de indicadores."""
+"""Gráficos de crédito: curva ROC, cascata de perdas entre as cotas, dispersão de indicadores e o teste do DTS."""
 from __future__ import annotations
 
 import numpy as np
@@ -141,4 +141,44 @@ def dispersao(dados: pd.DataFrame, x: str, y: str, *, grupo: str | None = None, 
     return ax
 
 
-__all__ = ["roc", "cascata", "dispersao"]
+def dts(tabela: pd.DataFrame, *, titulo=None, subtitulo=None, fonte=None, ax=None, tema=None):
+    """O desvio da variação mensal do spread em cada faixa de nível, contra as duas hipóteses de risco.
+
+    Recebe a tabela de :func:`qbr.credito.vol_por_faixa`. Os pontos são as faixas, do spread mais baixo ao mais
+    alto, com o desvio em pontos-base. A reta tracejada que sai da origem é o DTS, com o desvio proporcional ao
+    spread. A horizontal é o desvio igual em todo nível, que é o que supõe medir o risco pela duration sozinha.
+    O subtítulo traz o expoente estimado entre as faixas, a mesma conta de :func:`qbr.credito.elasticidade_vol`
+    com o mesmo número de faixas.
+    """
+    x = tabela["spread"].to_numpy(dtype=float)
+    y = tabela["desvio"].to_numpy(dtype=float) * 1e4
+    if len(x) < 3:
+        raise ValueError("são precisas pelo menos três faixas")
+    beta = float(np.polyfit(np.log(x), np.log(y), 1)[0])
+    k = float(np.median(y / x))
+    with _desenho(tema, ax) as (t, ax, dono):
+        xs = np.linspace(0, x.max() * 1.08, 50)
+        ax.plot(xs, k * xs, color=t.tinta_secundaria, lw=1.1, ls=TRACO, zorder=1.5)
+        ax.axhline(float(np.mean(y)), color=t.tinta_secundaria, lw=1.1, ls=(0, (1.5, 3)), zorder=1.5)
+        ax.plot(x, y, color=t.cor(0), lw=LINHA, zorder=3)
+        for xi, yi in zip(x, y):
+            ax.plot(xi, yi, "o", ms=6.5, color=t.cor(0), mec=t.fundo, mew=1.6, zorder=4)
+        x_rotulo = 0.6 * xs[-1]
+        _rotulo(ax, t, x_rotulo, k * x_rotulo, "proporcional ao spread (DTS)", dx=-8, dy=6, ha="right", va="bottom")
+        _rotulo(ax, t, xs[-1], float(np.mean(y)), "igual em todo nível", dx=-4, dy=-8, ha="right", va="top")
+        ax.set_xlim(0, xs[-1])
+        ax.set_ylim(0, max(y.max(), k * xs[-1]) * 1.12)
+        _eixo_numerico(ax.xaxis, "fracao")
+        _eixo_numerico(ax.yaxis, "pb")
+        ax.set_xlabel("spread no mês anterior (mediana da faixa)")
+        ax.set_ylabel("desvio da variação mensal")
+        ax.grid(axis="x", color=t.grade, linewidth=0.6)
+        if subtitulo is None:
+            subtitulo = (f"{len(x)} faixas, expoente de {numero(beta, 2)} entre elas (1 é o DTS, "
+                         "0 é a variação igual)")
+        _acabamento(ax, t, dono, titulo=titulo or "Quanto o spread varia em cada nível", subtitulo=subtitulo,
+                    fonte=fonte)
+    return ax
+
+
+__all__ = ["roc", "cascata", "dispersao", "dts"]

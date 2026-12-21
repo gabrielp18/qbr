@@ -9,8 +9,10 @@ Módulos:
 - ``qbr.juros``: CDI diário e acumulado, % do CDI contra CDI+, curva de Svensson e modelos de
   Vasicek e CIR.
 - ``qbr.titulos``: preço, taxa, fluxos, VNA, duration e convexidade dos títulos públicos federais.
-- ``qbr.credito``: painel de FIDCs, carteira dos fundos, Merton, z-spread, logística com penalidade L2 e
-  validação de modelos de PD (AUC, KS e bootstrap por fundo).
+- ``qbr.credito``: painel de FIDCs, carteira dos fundos, Merton, z-spread, logística com penalidade L2,
+  validação de modelos de PD (AUC, KS e bootstrap por fundo), DTS e VaR de spread.
+- ``qbr.risco``: VaR e ES, backtest de Kupiec e Christoffersen, drawdown e Sharpe com erro-padrão.
+- ``qbr.estat``: regressão com erro-padrão de Newey-West, bootstrap em blocos e testes múltiplos (FDR).
 - ``qbr.graficos``: um gráfico para cada análise, num estilo só (pede ``pip install "qbr[graficos]"``).
 
 Exemplo::
@@ -21,11 +23,11 @@ Exemplo::
 """
 from __future__ import annotations
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
-from . import calendario, credito, dados, juros, titulos  # noqa: E402
+from . import calendario, credito, dados, estat, juros, risco, titulos  # noqa: E402
 
-__all__ = ["calendario", "dados", "juros", "titulos", "credito", "__version__"]
+__all__ = ["calendario", "dados", "juros", "titulos", "credito", "risco", "estat", "__version__"]
 
 
 def __getattr__(nome: str):

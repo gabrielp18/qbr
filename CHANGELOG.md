@@ -1,5 +1,15 @@
 # Mudanças do qbr
 
+## 0.5.0, 21/12/2026
+
+Risco de mercado, estatística e as contas de spread que faltavam no crédito, com três notebooks novos.
+
+- `qbr.risco`, com `var_es` e `previsao_var` (VaR e ES pelo histórico, pelo ponderado, pelo EWMA e pela simulação filtrada, com calibração conformal opcional), `backtest`, `kupiec`, `christoffersen` e `semaforo`, `drawdown`, `maiores_quedas`, `sharpe` (com erro-padrão de Newey-West e o ajuste de Lo) e `resumo_desempenho`.
+- `qbr.estat`, com `ols` (erro-padrão clássico, de White ou de Newey-West), `bootstrap_blocos` e `indices_blocos` (circular e estacionário), `ajustar_pvalores`, `pi0`, `qvalores` e `alfas` (uma regressão por fundo, com q-valor).
+- `qbr.credito`, com `dts`, `vol_por_faixa`, `elasticidade_vol`, `var_spread` e `evento_a_frente`. Como o spread de debênture, CRI e CRA não é aberto, `ler_spreads` lê o CSV de quem tem o dado e `spreads_sinteticos` gera um painel sintético para teste.
+- `qbr.graficos`, com `backtest_var`, `drawdown`, `pvalores`, `coeficientes` e `dts`.
+- Notebooks `11_risco_de_mercado`, `12_estatistica` e `13_spread_de_credito`. O 13 usa o painel sintético e avisa isso no texto e em cada gráfico.
+
 ## 0.4.0, 20/12/2026
 
 Crédito, com os dados abertos da CVM e do IF.data, o painel de FIDCs e os modelos de PD, e três notebooks novos.

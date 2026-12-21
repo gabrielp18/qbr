@@ -16,7 +16,9 @@ Módulo                        Gráficos
 ``qbr.juros`` (curva)         :func:`curva`, :func:`componentes_curva`, :func:`historico_curva`
 ``qbr.juros`` (taxa curta)    :func:`leque`, :func:`estrutura_modelo`
 ``qbr.titulos``               :func:`fluxos`, :func:`preco_taxa`
-``qbr.credito``               :func:`roc`, :func:`cascata`, :func:`dispersao`
+``qbr.credito``               :func:`roc`, :func:`cascata`, :func:`dispersao`, :func:`dts`
+``qbr.risco``                 :func:`backtest_var`, :func:`drawdown`
+``qbr.estat``                 :func:`pvalores`, :func:`coeficientes`
 ============================  ===================================================================
 
 :func:`usar_tema` troca o tema de tudo o que vier depois (``"claro"`` ou ``"escuro"``), :func:`tema`
@@ -40,14 +42,16 @@ except ImportError as erro:  # pragma: no cover
         from erro
 
 from ._calendario import calendario
-from ._credito import cascata, dispersao, roc
+from ._credito import cascata, dispersao, dts, roc
 from ._dados import barras, focus, serie
 from ._estilo import CLARO, ESCURO, TEMAS, Tema, formatar, numero, salvar, tema, usar_tema
 from ._juros import cdi_por_periodo, componentes_curva, curva, equivalencia_cdi, estrutura_modelo, historico_curva, leque
+from ._risco import backtest_var, coeficientes, drawdown, pvalores
 from ._titulos import fluxos, preco_taxa
 
 __all__ = [
     "serie", "focus", "calendario", "cdi_por_periodo", "equivalencia_cdi", "curva", "componentes_curva",
     "historico_curva", "leque", "estrutura_modelo", "fluxos", "preco_taxa", "barras", "roc", "cascata", "dispersao",
+    "dts", "backtest_var", "drawdown", "pvalores", "coeficientes",
     "usar_tema", "tema", "salvar", "Tema", "TEMAS", "CLARO", "ESCURO", "formatar", "numero",
 ]

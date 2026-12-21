@@ -180,6 +180,101 @@ def test_zspread_contra_a_propria_curva_e_zero():
     assert credito.zspread(prazos, fluxos, preco * 0.98, curva) > 0
 
 
+# ----------------------------------------------------------------------------- DTS e painel de spreads
+
+
+def test_dts_e_duration_vezes_spread():
+    assert credito.dts(4.0, 0.025) == pytest.approx(0.10)
+    assert list(credito.dts(pd.Series([2.0, 3.0]), pd.Series([0.01, 0.02]))) == pytest.approx([0.02, 0.06])
+
+
+CSV_SPREADS = """Data;Código;Emissor;Spread (%);Duration (du)
+31/01/2025;ABCD11;Empresa A;1,50;504
+15/01/2025;ABCD11;Empresa A;1,40;510
+31/01/2025;EFGH21;Empresa B;2,10;756
+28/02/2025;ABCD11;Empresa A;1,60;483
+"""
+
+
+def test_ler_spreads_de_um_csv_brasileiro():
+    p = credito.ler_spreads(io.StringIO(CSV_SPREADS), duration_em="dias_uteis",
+                            colunas={"Spread (%)": "spread", "Duration (du)": "duration"})
+    assert list(p.columns) == ["data", "codigo", "emissor", "spread", "duration"]  # sem setor no arquivo
+    assert len(p) == 3  # duas linhas de ABCD11 em janeiro: fica a última
+    jan = p[(p["codigo"] == "ABCD11") & (p["data"] == "2025-01-31")].iloc[0]
+    assert jan["spread"] == pytest.approx(0.015) and jan["duration"] == pytest.approx(2.0)
+    assert p["data"].max() == pd.Timestamp("2025-02-28")
+
+
+def test_ler_spreads_reconhece_sinonimos_e_unidades():
+    texto = "data,codigo,z_spread,prazo_medio\n2025-03-10,X1,150,2.5\n"
+    p = credito.ler_spreads(io.StringIO(texto), unidade="pb")
+    assert p["spread"].iloc[0] == pytest.approx(0.015) and p["emissor"].iloc[0] == "X1"
+    assert p["data"].iloc[0] == pd.Timestamp("2025-03-31")
+    assert "z_spread" in credito.SINONIMOS["spread"]
+    with pytest.raises(ValueError, match="duration"):
+        credito.ler_spreads(io.StringIO("data,codigo,spread\n2025-01-31,X,1.0\n"))
+    with pytest.raises(ValueError):
+        credito.ler_spreads(io.StringIO(texto), unidade="bp")
+
+
+def test_spreads_sinteticos_tem_o_formato_e_e_reprodutivel():
+    a = credito.spreads_sinteticos(emissores=30, meses=24, semente=1)
+    b = credito.spreads_sinteticos(emissores=30, meses=24, semente=1)
+    pd.testing.assert_frame_equal(a, b)
+    assert list(a.columns) == ["data", "codigo", "emissor", "setor", "spread", "duration", "evento"]
+    assert a.attrs["sintetico"] is True and a["data"].nunique() == 24
+    assert (a["spread"] > 0).all() and set(a["evento"]) <= {0, 1}
+    caiu = a.loc[a["evento"] == 1, "emissor"]
+    for e in caiu:  # depois do default, o emissor sai do painel
+        assert a.loc[a["emissor"] == e, "data"].max() == a.loc[(a["emissor"] == e) & (a["evento"] == 1), "data"].min()
+
+
+def test_elasticidade_recupera_o_expoente_da_simulacao():
+    um = credito.elasticidade_vol(credito.spreads_sinteticos(emissores=200, semente=3))
+    zero = credito.elasticidade_vol(credito.spreads_sinteticos(emissores=200, semente=3, elasticidade=0.0))
+    assert abs(um["beta"] - 1) < 0.12  # a volta à média puxa a estimativa um pouco para cima
+    assert abs(zero["beta"]) < 0.1
+
+
+def test_vol_por_faixa_constante_no_relativo_quando_vale_o_dts():
+    v = credito.vol_por_faixa(credito.spreads_sinteticos(emissores=200, semente=4), faixas=5)
+    assert list(v.columns) == ["spread", "desvio", "relativo", "n"] and len(v) == 5
+    assert v["spread"].is_monotonic_increasing and v["desvio"].is_monotonic_increasing
+    assert v["relativo"].max() / v["relativo"].min() < 1.25
+
+
+def test_evento_a_frente():
+    painel = pd.DataFrame({
+        "data": pd.to_datetime(["2025-01-31", "2025-02-28", "2025-03-31", "2025-04-30"] * 2),
+        "codigo": ["A"] * 4 + ["B"] * 4, "emissor": ["A"] * 4 + ["B"] * 4,
+        "evento": [0, 0, 1, 0, 0, 0, 0, 0],
+    })
+    alvo = credito.evento_a_frente(painel, 2)
+    assert alvo.name == "evento_2m" and alvo[:2].tolist() == [1.0, 1.0]
+    assert alvo[:4].isna().tolist() == [False, False, True, True]  # o mês do evento e os 2 últimos meses
+    assert alvo[4:6].tolist() == [0.0, 0.0] and alvo[6:].isna().all()
+
+
+def test_var_spread_contra_a_conta_a_mao():
+    rng = np.random.default_rng(0)
+    spreads = 0.02 * np.exp(np.cumsum(rng.normal(0, 0.1, 25)))
+    painel = pd.DataFrame({"data": pd.date_range("2023-01-31", periods=25, freq="ME"), "codigo": "P", "emissor": "E",
+                           "setor": "s", "spread": spreads, "duration": 3.0, "evento": 0})
+    carteira = pd.DataFrame({"codigo": ["P"], "valor": [1_000_000.0]})
+    v = credito.var_spread(carteira, painel, 0.75)
+    rel = np.diff(spreads) / spreads[:-1]
+    perdas = 3.0 * spreads[-1] * rel  # cada mês aplicado ao spread de hoje
+    assert v["meses"] == 24 and v["cs01"] == pytest.approx(1_000_000 * 3.0 * 1e-4)
+    assert v["var"] == pytest.approx(np.sort(perdas)[-6])  # 25% de 24 meses: o 6º pior
+    assert np.sort(-v.attrs["retornos"].to_numpy()) == pytest.approx(np.sort(perdas))
+    assert v["pior_mes"] == pytest.approx(perdas.max()) and v["var_reais"] == pytest.approx(v["var"] * 1e6)
+    a = credito.var_spread(carteira, painel, 0.75, metodo="absoluto")
+    assert a["pior_mes"] == pytest.approx(3.0 * np.diff(spreads).max())
+    with pytest.raises(ValueError):
+        credito.var_spread(carteira.rename(columns={"valor": "pl"}), painel)
+
+
 # ----------------------------------------------------------------------------- FIDC
 
 

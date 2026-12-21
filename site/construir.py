@@ -63,6 +63,15 @@ GRUPOS = {
     "qbr.credito.fundos": ("fundos", "Carteira dos fundos"),
     "qbr.credito.merton": ("merton", "Modelo de Merton"),
     "qbr.credito.spread": ("spread", "z-spread"),
+    "qbr.credito.painel_spreads": ("painel_spreads", "Painel de spreads"),
+    "qbr.credito.dts": ("dts", "DTS e VaR de spread"),
+    "qbr.risco.var": ("var", "VaR e ES"),
+    "qbr.risco.backtest": ("backtest", "Backtest do VaR"),
+    "qbr.risco.desempenho": ("desempenho", "Drawdown e Sharpe"),
+    "qbr.estat.regressao": ("regressao", "Regressão"),
+    "qbr.estat.bootstrap": ("bootstrap", "Bootstrap em blocos"),
+    "qbr.estat.multiplos": ("multiplos", "Testes múltiplos"),
+    "qbr.graficos._risco": ("risco", "Risco e estatística"),
     "qbr.credito.logit": ("logit", "Logística com penalidade L2"),
     "qbr.credito.validacao": ("validacao", "Validação de modelos"),
     "qbr.graficos._credito": ("credito", "Crédito"),
@@ -186,7 +195,7 @@ class Item:
 
 
 # Ordem dos módulos no site: do dado bruto ao preço do título. Módulo novo entra no fim.
-ORDEM = ["dados", "calendario", "juros", "titulos"]
+ORDEM = ["dados", "calendario", "juros", "titulos", "credito", "risco", "estat"]
 
 
 def modulos_publicos() -> list[str]:

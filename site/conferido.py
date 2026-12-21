@@ -144,6 +144,29 @@ CONFERIDO = {
         ("O KS é igual à maior distância entre as distribuições acumuladas dos dois grupos.",
          "test_credito.py", "test_ks_igual_a_maior_distancia_entre_acumuladas"),
     ],
+    "credito.var_spread": [
+        ("Numa carteira de um papel, o VaR e o pior mês são os da variação do spread aplicada à mão.",
+         "test_credito.py", "test_var_spread_contra_a_conta_a_mao"),
+    ],
+    "risco.var_es": [
+        ("O exemplo da documentação, com VaR de 1% e ES de 2%, e o EWMA igual à fórmula da normal com a "
+         "variância calculada à mão.",
+         "test_risco.py", "test_ewma_e_normal_com_a_variancia_ewma"),
+    ],
+    "risco.kupiec": [
+        ("A estatística é a razão de verossimilhança escrita à mão, com p-valor da qui-quadrado de um grau.",
+         "test_risco.py", "test_kupiec_contra_a_formula"),
+    ],
+    "estat.ols": [
+        ("Os coeficientes, o erro-padrão clássico e o R² são os da fórmula fechada, e o erro de White é igual "
+         "ao de Newey-West sem defasagem.",
+         "test_estat.py", "test_ols_classico_igual_a_formula_fechada"),
+    ],
+    "estat.ajustar_pvalores": [
+        ("Bonferroni, Holm, Benjamini e Hochberg e Benjamini e Yekutieli contra a conta à mão em quatro "
+         "p-valores.",
+         "test_estat.py", "test_ajustes_contra_conta_a_mao"),
+    ],
     "titulos.vna_lft": [
         ("O VNA é igual ao publicado nos negócios do Selic.",
          "test_titulos.py", "test_vna_lft_e_o_oficial_do_selic"),

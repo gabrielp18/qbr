@@ -27,7 +27,7 @@ Todo módulo do qbr, os de hoje e os que vierem, sai com quatro partes: as conta
 
 ## Notebooks
 
-- Os notebooks usam só dado público e real. Dado sintético fica nos testes.
+- Os notebooks usam só dado público e real. Dado sintético fica nos testes. A única exceção é o `13_spread_de_credito`, porque o spread de debênture, CRI e CRA não é aberto: ele usa o painel de `credito.spreads_sinteticos` e avisa no texto e na fonte de cada gráfico que o dado é sintético.
 - Toda função pública aparece pelo menos uma vez no código dos notebooks, e todo método público aparece como `.metodo`. Uma função que não pode rodar num notebook entra em `FORA_DOS_NOTEBOOKS`, em `tests/test_padrao.py`, com o motivo (hoje só `dados.limpar_cache`, que apagaria o cache de quem roda).
 - As saídas não podem mostrar caminho da máquina de quem rodou, como a pasta do usuário ou a do cache. O teste procura esses trechos.
 - Para rodar todos e salvar as saídas:

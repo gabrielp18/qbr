@@ -23,6 +23,10 @@
   ·
   <a href="https://github.com/gabrielp18/qbr#crédito"><b>Crédito</b></a>
   ·
+  <a href="https://github.com/gabrielp18/qbr#risco-de-mercado"><b>Risco</b></a>
+  ·
+  <a href="https://github.com/gabrielp18/qbr#estatística"><b>Estatística</b></a>
+  ·
   <a href="https://github.com/gabrielp18/qbr#gráficos"><b>Gráficos</b></a>
   ·
   <a href="https://github.com/gabrielp18/qbr#notebooks"><b>Notebooks</b></a>
@@ -43,6 +47,8 @@ A versão 0.1 trouxe as séries do Banco Central (SGS, Focus e PTAX), o calendá
 A versão 0.3 acrescenta a cada módulo as análises que costumo fazer em cima das contas, um gráfico para cada uma no mesmo estilo dos estudos do site e um notebook de exemplo rodado com dado real.
 
 A versão 0.4 traz o crédito. O pacote passa a ler os dados abertos da CVM (o Informe Mensal dos FIDCs, a carteira dos fundos, a cota diária e o cadastro) e o IF.data do Banco Central, e o módulo `qbr.credito` monta o painel de FIDCs que uso nos modelos do site, com o modelo de Merton, o z-spread, a logística dos modelos de PD e a validação deles por AUC, KS e bootstrap por fundo.
+
+A versão 0.5 traz o risco de mercado e a estatística dos estudos. O `qbr.risco` calcula o VaR e o ES por quatro métodos, com backtest e calibração conformal, o drawdown e o Sharpe com erro-padrão de Newey-West e o ajuste de Lo para série autocorrelacionada. O `qbr.estat` tem a regressão com erro-padrão robusto, o bootstrap em blocos e as correções para quando se testam milhares de fundos de uma vez. O crédito ganha o DTS e o VaR de spread. Como o spread de debênture, CRI e CRA não é dado aberto, essas funções leem o seu arquivo por `ler_spreads` e vêm com um painel sintético para teste.
 
 ## Como instalar
 
@@ -76,7 +82,9 @@ A função baixa o CDI diário do Banco Central, confere se não falta nenhum di
 | [`qbr.calendario`](https://github.com/gabrielp18/qbr#calendário-de-dias-úteis) | Conta dias úteis de 2000 a 2099, os mesmos em que o CDI é apurado | `dias_uteis`, `prazo_em_anos`, `somar_dias_uteis`, `dias_uteis_por_mes` |
 | [`qbr.juros`](https://github.com/gabrielp18/qbr#contas-do-cdi) | Acumula o CDI, troca % do CDI por CDI + spread, ajusta a curva de juro real e estima Vasicek e CIR | `cdi_acumulado`, `cdi_por_periodo`, `spread_equivalente`, `curva_ntnb`, `residuos_ntnb`, `vasicek`, `cir` |
 | [`qbr.titulos`](https://github.com/gabrielp18/qbr#títulos-públicos) | Calcula preço, taxa, fluxos, VNA, duration e convexidade de LTN, NTN-F, NTN-B, LFT, Renda+ e Educa+ | `pu`, `taxa`, `fluxos`, `sensibilidade`, `vna_ntnb`, `vna_lft` |
-| [`qbr.credito`](https://github.com/gabrielp18/qbr#crédito) | Monta o painel de FIDCs da CVM, tira o preço das debêntures da carteira dos fundos e ajusta e valida modelos de PD | `painel_fidc`, `cascata_cotas`, `precos_cda`, `merton`, `zspread`, `ajustar_logit`, `auc`, `bootstrap` |
+| [`qbr.credito`](https://github.com/gabrielp18/qbr#crédito) | Monta o painel de FIDCs da CVM, tira o preço das debêntures da carteira dos fundos, ajusta e valida modelos de PD e mede o risco de spread | `painel_fidc`, `cascata_cotas`, `precos_cda`, `merton`, `zspread`, `ajustar_logit`, `auc`, `bootstrap`, `ler_spreads`, `var_spread` |
+| [`qbr.risco`](https://github.com/gabrielp18/qbr#risco-de-mercado) | Calcula VaR e ES, faz o backtest deles e mede drawdown e Sharpe com erro-padrão | `var_es`, `previsao_var`, `backtest`, `kupiec`, `christoffersen`, `drawdown`, `sharpe`, `resumo_desempenho` |
+| [`qbr.estat`](https://github.com/gabrielp18/qbr#estatística) | Roda regressão com erro-padrão robusto, bootstrap em blocos e testes múltiplos | `ols`, `bootstrap_blocos`, `ajustar_pvalores`, `qvalores`, `alfas` |
 | [`qbr.graficos`](https://github.com/gabrielp18/qbr#gráficos) | Desenha cada análise no matplotlib, em tema claro ou escuro, com os números em português | `curva`, `leque`, `preco_taxa`, `roc`, `cascata`, `barras` |
 
 ## Dados públicos
@@ -236,7 +244,59 @@ credito.merton(3.0, 0.80, 10.0, 0.05)        # V = 12,40, σV = 21,2% e PD de 12
 - `ajustar_logit(X, evento, penalidade=1.0)` ajusta a logística com as variáveis padronizadas e penalidade L2, por Newton com passo amortecido, e devolve um `Logit` com `prever` e `recalibrar` (que acerta o nível da PD sem mexer na ordem).
 - `auc`, `ks` e `curva_roc` medem quanto um escore separa os eventos, e `bootstrap(escore, evento, grupos=)` dá o intervalo de confiança sorteando fundos inteiros, o certo quando o mesmo fundo aparece em vários meses.
 
-Preço e taxa de debênture da ANBIMA ou da B3 não entram no pacote, porque os termos de uso das duas proíbem coleta automatizada. As funções de crédito recebem os fluxos e os preços de quem tem acesso a eles.
+Preço e taxa de debênture da ANBIMA ou da B3 não entram no pacote, porque os termos de uso das duas proíbem coleta automatizada. As funções de spread recebem o painel de quem tem acesso a esse dado, lido de um CSV por `ler_spreads`.
+
+```python
+painel = credito.ler_spreads("spreads.csv", unidade="%", duration_em="dias_uteis")
+# para testar sem dado: painel = credito.spreads_sinteticos(semente=2026)
+
+credito.elasticidade_vol(painel)             # 1 se o spread varia em proporção ao nível, 0 se varia igual
+credito.var_spread(carteira, painel, 0.95)   # VaR e ES de um mês, com cada mês do histórico como cenário
+```
+
+- `ler_spreads(caminho, unidade=, duration_em=, colunas=)` lê um CSV com data, código, spread e duration, e opcionalmente emissor, setor e evento. Ele descobre o separador, aceita vírgula decimal, reconhece os nomes de coluna de `SINONIMOS` e recebe os outros por `colunas`.
+- `spreads_sinteticos(emissores, meses, elasticidade=1.0, semente=)` gera um painel no mesmo formato, com defaults sorteados a partir do spread de cada emissor. Ele serve para ver as funções rodando e para conferir que elas recuperam o que foi posto na simulação, e é marcado como sintético em `attrs`.
+- `dts(duration, spread)`, `vol_por_faixa(painel)` e `elasticidade_vol(painel)` testam a hipótese do DTS de Ben Dor e outros (2007), de que o spread varia em proporção ao nível dele.
+- `var_spread(carteira, painel, nivel, metodo="dts")` aplica cada mês do histórico à carteira de hoje, em variação relativa (`"dts"`) ou em pontos-base (`"absoluto"`), e devolve VaR, ES, CS01 e DTS da carteira.
+- `evento_a_frente(painel, meses=12)` marca as linhas cujo emissor dá default nos meses seguintes, o alvo de um modelo de PD feito com o spread.
+
+## Risco de mercado
+
+O `qbr.risco` mede o risco de uma série de retornos e confere se a medida acertou.
+
+```python
+from qbr import dados, risco
+
+dolar = dados.ptax("USD", "2000-01-01", "2026-12-18")["venda"].pct_change().dropna()
+risco.var_es(dolar, 0.99, metodo="fhs")               # VaR de 3,13% e ES de 4,01% no dia seguinte
+previsao = risco.previsao_var(dolar, 0.99, metodo="fhs")
+risco.backtest(previsao)                              # 74 violações contra 65 esperadas, Kupiec p = 0,28
+```
+
+- `var_es(retornos, nivel, metodo=)` calcula o VaR e o ES pelos métodos de `METODOS`: o histórico, o ponderado pela idade do retorno, o EWMA do RiskMetrics e a simulação histórica filtrada pela volatilidade de hoje.
+- `previsao_var(retornos, nivel, metodo=, janela=250, conformal=False)` refaz a previsão dia a dia, cada uma só com o passado, e marca as violações. Com `conformal=True`, o nível do quantil se ajusta depois de cada violação, como em Gibbs e Candès (2021).
+- `backtest(previsoes)` resume um ou mais modelos com os testes de Kupiec e de Christoffersen e a perda média nos dias de violação contra o ES previsto. `kupiec`, `christoffersen` e `semaforo` (as zonas de Basileia) estão também em separado.
+- `drawdown(serie)` e `maiores_quedas(serie, n)` medem cada queda desde o pico, quanto tempo ela levou até o fundo e quanto levou para voltar.
+- `sharpe(retornos, livre=)` calcula o Sharpe com erro-padrão pelo método delta e a variância de longo prazo de Newey-West, e anualiza pela fórmula de Lo (2002), que leva em conta a autocorrelação. Numa cota suavizada, o Sharpe convencional fica alto demais.
+
+No backtest do dólar de 2001 a 2026, com VaR de 99% e janela de 250 dias, o histórico teve 96 violações contra 65 esperadas, e o EWMA e a simulação filtrada passaram nos dois testes.
+
+## Estatística
+
+O `qbr.estat` junta a estatística que os estudos de mercado pedem e que o `statsmodels` resolve com mais peso.
+
+```python
+from qbr import estat
+
+reg = estat.ols(titulo, dolar, erro="hac")     # Tesouro IPCA+ 2035 contra o dólar: β de −0,54, erro de 0,058
+estat.bootstrap_blocos(excesso, sharpe, bloco=20)
+estat.alfas(excesso_sobre_cdi)                  # uma linha por fundo, com p-valor e q-valor de Storey
+```
+
+- `ols(y, X, erro=)` roda a regressão com erro-padrão clássico, de White ou de Newey-West, com a regra de defasagens de `defasagens_automaticas`, e devolve uma `Regressao` com a tabela, o R², os resíduos e `prever`. No exemplo, o erro clássico do Tesouro IPCA+ 2035 contra o dólar sai em 0,020, menos da metade do de White e de Newey-West.
+- `bootstrap_blocos(dados, estatistica, bloco=, tipo=)` sorteia trechos seguidos da série, circulares ou estacionários, e preserva a autocorrelação que o bootstrap comum perde.
+- `ajustar_pvalores(p, metodo=)` aplica Bonferroni, Holm, Benjamini e Hochberg ou Benjamini e Yekutieli. `pi0` estima a fração de hipóteses nulas verdadeiras e `qvalores` dá o q-valor de Storey.
+- `alfas(retornos, fatores=)` roda uma regressão por fundo e devolve alfa, erro-padrão, p-valor e q-valor. Nas 2.007 cotas subordinadas de FIDC com 24 meses de out/2023 a out/2026, 850 renderam acima do CDI com q-valor de até 10%.
 
 ## Gráficos
 
@@ -270,13 +330,15 @@ with graficos.tema("escuro"):
 | `qbr.calendario` | `calendario` (dias úteis e feriados de um ano) |
 | `qbr.juros` | `cdi_por_periodo`, `equivalencia_cdi`, `curva`, `componentes_curva`, `historico_curva`, `leque`, `estrutura_modelo` |
 | `qbr.titulos` | `fluxos`, `preco_taxa` |
-| `qbr.credito` | `roc` (curva ROC e AUC de um ou mais escores), `cascata` (perda de cada cota), `dispersao` (dois indicadores por fundo) |
+| `qbr.credito` | `roc` (curva ROC e AUC de um ou mais escores), `cascata` (perda de cada cota), `dispersao` (dois indicadores por fundo), `dts` (a variação do spread em cada nível) |
+| `qbr.risco` | `backtest_var` (retornos, VaR e violações), `drawdown` (distância até o pico anterior) |
+| `qbr.estat` | `coeficientes` (coeficiente e intervalo de uma ou mais regressões), `pvalores` (histograma dos p-valores com a linha das nulas) |
 
 `usar_tema` e `tema` trocam o tema, `salvar` grava em PNG, SVG ou PDF e `Tema` monta um tema com outras cores.
 
 ## Notebooks
 
-A pasta [`notebooks`](https://github.com/gabrielp18/qbr/tree/main/notebooks) tem um notebook por módulo, salvos com as saídas e rodados com dado público. Juntos, eles usam todas as funções e todos os métodos públicos do pacote, e um teste confere isso.
+A pasta [`notebooks`](https://github.com/gabrielp18/qbr/tree/main/notebooks) tem um notebook por módulo, salvos com as saídas e rodados com dado público. Juntos, eles usam todas as funções e todos os métodos públicos do pacote, e um teste confere isso. A exceção ao dado público é o notebook 13, que usa o painel sintético de `credito.spreads_sinteticos` porque o spread de debênture, CRI e CRA não é aberto, e avisa isso no texto e na fonte de cada gráfico.
 
 | Notebook | O que mostra |
 | --- | --- |
@@ -290,6 +352,9 @@ A pasta [`notebooks`](https://github.com/gabrielp18/qbr/tree/main/notebooks) tem
 | [08_fundos_cvm](https://github.com/gabrielp18/qbr/blob/main/notebooks/08_fundos_cvm.ipynb) | Cadastro, cota diária, carteira dos fundos e preço das debêntures pela CDA, e o IF.data dos bancos |
 | [09_fidc](https://github.com/gabrielp18/qbr/blob/main/notebooks/09_fidc.ipynb) | Painel de FIDCs, segmentos, correção dos rótulos, subordinação e cascata de perdas |
 | [10_risco_de_credito](https://github.com/gabrielp18/qbr/blob/main/notebooks/10_risco_de_credito.ipynb) | Modelo de PD de FIDC com AUC, KS e bootstrap por fundo, Merton nas cotas e z-spread |
+| [11_risco_de_mercado](https://github.com/gabrielp18/qbr/blob/main/notebooks/11_risco_de_mercado.ipynb) | VaR e ES do dólar por quatro métodos, backtest desde 2001, drawdown e Sharpe do Tesouro IPCA+ 2035 |
+| [12_estatistica](https://github.com/gabrielp18/qbr/blob/main/notebooks/12_estatistica.ipynb) | Erro-padrão de Newey-West, bootstrap em blocos e as cotas subordinadas de FIDC contra o CDI com q-valores |
+| [13_spread_de_credito](https://github.com/gabrielp18/qbr/blob/main/notebooks/13_spread_de_credito.ipynb) | DTS, VaR de spread e o spread contra o default à frente num painel sintético, e a leitura do CSV de quem tem o dado |
 
 ## Como conferi
 
@@ -311,6 +376,9 @@ Sem rede, os testes usam uma amostra do Tesouro Direto e do Selic que fica na pa
 - Uma curva de Svensson inventada, recuperada a partir dos preços que ela gera.
 - O exemplo de Merton do livro de Hull, com valor dos ativos de 12,40, volatilidade de 21,23% e PD de 12,7%.
 - A AUC contra a comparação de todos os pares, o KS contra a maior distância entre as acumuladas e a logística contra o gradiente zero da verossimilhança penalizada.
+- O VaR e o ES do exemplo da documentação, o EWMA contra a fórmula da normal, o teste de Kupiec contra a razão de verossimilhança escrita à mão e o semáforo de Basileia numa sequência montada.
+- A regressão contra a fórmula fechada, o erro de White igual ao de Newey-West sem defasagem e os ajustes de Bonferroni, Holm, Benjamini e Hochberg e Benjamini e Yekutieli contra a conta à mão.
+- O VaR de spread contra a conta à mão e o painel sintético, do qual a elasticidade volta perto de 1 quando a simulação usa 1 e perto de 0 quando usa 0.
 
 Com `--rede`, os testes conferem também estes números.
 
@@ -323,7 +391,7 @@ Com `--rede`, os testes conferem também estes números.
 - A PTAX de fechamento contra a série 1 do SGS em todos os dias de 2025.
 - O universo de FIDCs da página de PD de FIDC do site, com 2.885 fundos e R$ 809 bilhões de PL em out/2026, e os 256 fundos com R$ 25,72 bilhões de crédito judicial do artigo [Perda na cota sênior de FIDC](https://gabrielppires.com/artigos/perda-na-cota-senior-de-fidc/).
 - Os 947 fundos com pelo menos R$ 50 milhões e 20% do PL em debêntures em dez/2025, com R$ 599,9 bilhões de debêntures e R$ 1.261 bilhões de PL, pela CDA.
-- Os dez notebooks, rodados do começo ao fim.
+- Os treze notebooks, rodados do começo ao fim.
 
 ## Licença
 
