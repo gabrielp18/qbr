@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "qbr"
 dynamic = ["version"]
-description = "Dados públicos do Banco Central, do Tesouro e do IBGE, dias úteis, CDI, títulos públicos e curva de juros, na base 252 do mercado brasileiro."
+description = "Dados públicos do Banco Central, do Tesouro, do IBGE e da CVM, dias úteis, CDI, títulos públicos, curva de juros e risco de crédito, na base 252 do mercado brasileiro."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -17,7 +17,7 @@ dependencies = [
     "requests>=2.28",
     "scipy>=1.10",
 ]
-keywords = ["brasil", "cdi", "selic", "sgs", "focus", "ptax", "dias úteis", "renda fixa", "quant", "tesouro direto", "ntn-b", "ltn", "vna", "curva de juros", "svensson", "vasicek", "cir", "convexidade", "gráficos"]
+keywords = ["brasil", "cdi", "selic", "sgs", "focus", "ptax", "dias úteis", "renda fixa", "quant", "tesouro direto", "ntn-b", "ltn", "vna", "curva de juros", "svensson", "vasicek", "cir", "convexidade", "gráficos", "cvm", "fidc", "crédito", "merton", "probabilidade de default"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Programming Language :: Python :: 3",
@@ -51,4 +51,4 @@ include = ["/src/qbr", "/tests", "/README.md", "/CHANGELOG.md", "/LICENSE", "/py
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["rede: baixa dado público do Banco Central, do Tesouro ou do IBGE (rodar com --rede)"]
+markers = ["rede: baixa dado público do Banco Central, do Tesouro, do IBGE ou da CVM (rodar com --rede)"]

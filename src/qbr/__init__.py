@@ -3,11 +3,14 @@
 Módulos:
 
 - ``qbr.dados``: séries do SGS, Focus e PTAX, negócios com títulos públicos no Selic, preços do
-  Tesouro Direto e número-índice do IPCA, com cache em disco.
+  Tesouro Direto, número-índice do IPCA, IF.data dos bancos e os informes de fundos e FIDCs da CVM,
+  com cache em disco.
 - ``qbr.calendario``: feriados nacionais, dias úteis e base 252.
 - ``qbr.juros``: CDI diário e acumulado, % do CDI contra CDI+, curva de Svensson e modelos de
   Vasicek e CIR.
 - ``qbr.titulos``: preço, taxa, fluxos, VNA, duration e convexidade dos títulos públicos federais.
+- ``qbr.credito``: painel de FIDCs, carteira dos fundos, Merton, z-spread, logística com penalidade L2 e
+  validação de modelos de PD (AUC, KS e bootstrap por fundo).
 - ``qbr.graficos``: um gráfico para cada análise, num estilo só (pede ``pip install "qbr[graficos]"``).
 
 Exemplo::
@@ -18,11 +21,11 @@ Exemplo::
 """
 from __future__ import annotations
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
-from . import calendario, dados, juros, titulos  # noqa: E402
+from . import calendario, credito, dados, juros, titulos  # noqa: E402
 
-__all__ = ["calendario", "dados", "juros", "titulos", "__version__"]
+__all__ = ["calendario", "dados", "juros", "titulos", "credito", "__version__"]
 
 
 def __getattr__(nome: str):

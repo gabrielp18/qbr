@@ -40,7 +40,7 @@
   <div class="largura abertura">
     <div>
       <h1>As contas do mercado brasileiro, simples e fáceis de aplicar.</h1>
-      <p>O qbr junta num lugar só o que um analista do mercado financeiro calcula todo dia, dos dias úteis e do CDI acumulado até a curva de juros e os modelos de taxa.</p>
+      <p>O qbr junta num lugar só o que um analista do mercado financeiro calcula todo dia, dos dias úteis e do CDI acumulado até a curva de juros, os modelos de taxa e o risco de crédito dos FIDCs.</p>
       <p>Os módulos e as funções estão prontos para entrar em produção e são auditáveis, porque cada resultado tem um teste que o confere contra o número oficial.</p>
       <div class="instalar">
         <code>pip install qbr</code>
@@ -76,14 +76,14 @@
       <div class="modulos">
         <div class="modulo">
           <a class="imp" href="{{raiz}}referencia/dados/">from qbr import <b>dados</b></a>
-          <p>Baixa séries do Banco Central, do Tesouro e do IBGE e guarda num cache em disco por 12 horas.</p>
+          <p>Baixa séries do Banco Central, do Tesouro, do IBGE e da CVM e guarda num cache em disco.</p>
           <ul>
             <li><a href="{{raiz}}referencia/dados/#sgs">sgs</a></li>
             <li><a href="{{raiz}}referencia/dados/#focus">focus</a></li>
-            <li><a href="{{raiz}}referencia/dados/#ptax">ptax</a></li>
             <li><a href="{{raiz}}referencia/dados/#negociacoes_selic">negociacoes_selic</a></li>
             <li><a href="{{raiz}}referencia/dados/#tesouro_direto">tesouro_direto</a></li>
-            <li><a href="{{raiz}}referencia/dados/#ipca_indice">ipca_indice</a></li>
+            <li><a href="{{raiz}}referencia/dados/#informe_fidc">informe_fidc</a></li>
+            <li><a href="{{raiz}}referencia/dados/#ifdata">ifdata</a></li>
           </ul>
         </div>
         <div class="modulo">
@@ -121,6 +121,18 @@
             <li><a href="{{raiz}}referencia/titulos/#vna_lft">vna_lft</a></li>
           </ul>
         </div>
+        <div class="modulo">
+          <a class="imp" href="{{raiz}}referencia/credito/">from qbr import <b>credito</b></a>
+          <p>Monta o painel de FIDCs da CVM, divide a perda entre as cotas e ajusta e valida modelos de PD.</p>
+          <ul>
+            <li><a href="{{raiz}}referencia/credito/#painel_fidc">painel_fidc</a></li>
+            <li><a href="{{raiz}}referencia/credito/#cascata_cotas">cascata_cotas</a></li>
+            <li><a href="{{raiz}}referencia/credito/#merton">merton</a></li>
+            <li><a href="{{raiz}}referencia/credito/#zspread">zspread</a></li>
+            <li><a href="{{raiz}}referencia/credito/#ajustar_logit">ajustar_logit</a></li>
+            <li><a href="{{raiz}}referencia/credito/#bootstrap">bootstrap</a></li>
+          </ul>
+        </div>
       </div>
       <div class="faixa-graficos">
         <div class="faixa-texto">
@@ -141,6 +153,10 @@
           <li><a href="{{raiz}}referencia/graficos/#estrutura_modelo">estrutura_modelo</a></li>
           <li><a href="{{raiz}}referencia/graficos/#fluxos">fluxos</a></li>
           <li><a href="{{raiz}}referencia/graficos/#preco_taxa">preco_taxa</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#barras">barras</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#roc">roc</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#cascata">cascata</a></li>
+          <li><a href="{{raiz}}referencia/graficos/#dispersao">dispersao</a></li>
         </ul>
         <div class="faixa-figuras">
           <figure>
@@ -168,6 +184,8 @@
           <tr><td>Taxa parâmetro da PREVIC de 2026, no ponto de 12 anos<small>PREVIC</small></td><td class="num">6,10%</td><td class="num qbr">6,10%</td></tr>
           <tr><td>Fator de 110% do CDI de 02/08/2023 a 30/11/2026<small>Artigo de % do CDI</small></td><td class="num">1,5617</td><td class="num qbr">1,5617</td></tr>
           <tr><td>Meia-vida do CDI no Vasicek, de 2003 a 2026<small>Artigo da volta à média</small></td><td class="num">2,95 anos</td><td class="num qbr">2,95 anos</td></tr>
+          <tr><td>FIDCs no universo do modelo de PD em out/2026<small>Modelo de PD de FIDC</small></td><td class="num">2.885</td><td class="num qbr">2.885</td></tr>
+          <tr><td>Debêntures dos 947 fundos com 20% do PL ou mais nelas, em dez/2025<small>Artigo de Basileia</small></td><td class="num">R$ 600 bi</td><td class="num qbr">R$ 599,9 bi</td></tr>
           <tr><td>VNA da LFT de abril de 2021 a dezembro de 2026<small>Selic, 1.432 dias</small></td><td class="num">1.432 dias</td><td class="num qbr">1.430 iguais<small>os outros 2 a menos de R$ 0,00001</small></td></tr>
         </tbody>
       </table>

@@ -1,5 +1,16 @@
 # Mudanças do qbr
 
+## 0.4.0, 20/12/2026
+
+Crédito, com os dados abertos da CVM e do IF.data, o painel de FIDCs e os modelos de PD, e três notebooks novos.
+
+- `qbr.dados`, com `informe_fidc` (as tabelas do Informe Mensal dos FIDCs, desde 2013), `carteira_fundos` (a carteira de todos os fundos pela CDA, desde 2005), `informe_diario` (cota, patrimônio, captação e resgate de cada fundo, desde 2000), `cadastro_fundos` (o cadastro no formato da Resolução CVM 175), `ifdata` e `ifdata_cadastro` (os relatórios trimestrais do IF.data, do Banco Central).
+- `qbr.credito`, com o painel de FIDCs (`painel_fidc`, `universo_fidc`, `resumo_fidc`), a correção dos rótulos de classe e de setor público trocados no informe de out/2026, a cascata de perdas entre as cotas, o preço das debêntures pela CDA, o modelo de Merton e a versão de Bharath e Shumway, o z-spread, a logística com penalidade L2 e a validação por AUC, KS, curva ROC e bootstrap por fundo.
+- `qbr.graficos`, com `roc`, `cascata`, `dispersao` e `barras`.
+- Notebooks `08_fundos_cvm`, `09_fidc` e `10_risco_de_credito`.
+- Os testes rodam no GitHub a cada mudança, do Python 3.10 ao 3.14, e as fontes de dado são conferidas toda segunda-feira.
+- Os gráficos guardam a fonte do tema no próprio texto. Antes, o Jupyter desenhava com uma fonte mais larga que a usada para medir o espaço, e os rótulos longos saíam cortados.
+
 ## 0.3.0, 20/12/2026
 
 Análises e gráficos para todos os módulos, com sete notebooks de exemplo rodados com dado público.

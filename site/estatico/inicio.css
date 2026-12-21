@@ -73,12 +73,14 @@ section > .largura > h2 { font-size: 30px; letter-spacing: -.02em; margin: 0 0 1
 .intro-secao { color: var(--texto-2); max-width: 62ch; margin: 0 0 40px; }
 
 /* módulos */
-.modulos { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--linha); }
+.modulos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--linha); }
 .modulo { padding: 26px 24px 8px 0; }
 .modulo + .modulo { padding-left: 24px; border-left: 1px solid var(--linha); }
 .modulo .imp, .faixa-texto .imp { font: 14px var(--mono); color: var(--texto-2); text-decoration: none; display: inline-block; }
 .modulo .imp b, .faixa-texto .imp b { font-weight: 500; background: var(--gradiente); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .modulo .imp:hover b, .faixa-texto .imp:hover b { text-decoration: underline; }
+/* com cinco colunas, o nome do módulo vai sempre para a linha de baixo, do mesmo jeito em todos */
+.modulo .imp b { display: table; }
 .modulo p { font-size: 15px; color: var(--texto); margin: 12px 0 16px; }
 .modulo ul { list-style: none; margin: 0; padding: 0; font: 13.5px/2 var(--mono); }
 .modulo li a { color: var(--texto-2); text-decoration: none; }
@@ -119,11 +121,14 @@ footer .largura { display: flex; justify-content: space-between; gap: 24px; flex
 footer a { color: var(--texto); text-decoration: none; margin-left: 20px; }
 footer a:hover { text-decoration: underline; }
 
+@media (max-width: 1120px) {
+  .modulos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .modulo:nth-child(3n+1) { padding-left: 0; border-left: 0; }
+  .modulo:nth-child(n+4) { border-top: 1px solid var(--linha); }
+  .modulo .imp b { display: inline; }
+}
 @media (max-width: 980px) {
   .abertura { grid-template-columns: minmax(0, 1fr); gap: 40px; margin-top: 8px; }
-  .modulos { grid-template-columns: 1fr 1fr; }
-  .modulo:nth-child(3) { padding-left: 0; border-left: 0; }
-  .modulo:nth-child(n+3) { border-top: 1px solid var(--linha); }
   .faixa-graficos { grid-template-columns: minmax(0, 1fr); }
   .faixa-funcoes { margin-top: 20px; }
 }

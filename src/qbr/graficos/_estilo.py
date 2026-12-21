@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import contextlib
+import functools
 import math
 from dataclasses import dataclass
 
@@ -10,6 +11,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 from cycler import cycler
+from matplotlib import font_manager
 from matplotlib.ticker import FuncFormatter, MaxNLocator
 from matplotlib.transforms import offset_copy
 
@@ -90,9 +92,27 @@ def tema(nome):
         _atual = anterior
 
 
+@functools.lru_cache(maxsize=1)
+def _fonte() -> str:
+    """A primeira fonte de ``FONTES`` instalada na máquina.
+
+    O nome vai inteiro para ``font.family``. Com a família genérica (``"sans-serif"``), o matplotlib só
+    escolhe a fonte na hora de desenhar, com o ``rcParams`` daquele momento: o ``tight_layout`` media o
+    texto com a fonte do tema e o Jupyter desenhava depois, fora do tema, com outra mais larga, e os rótulos
+    longos saíam cortados.
+    """
+    for nome in FONTES:
+        try:
+            font_manager.findfont(font_manager.FontProperties(family=nome), fallback_to_default=False)
+            return nome
+        except ValueError:
+            continue
+    return "DejaVu Sans"
+
+
 def _rc(t: Tema) -> dict:
     return {
-        "font.family": "sans-serif",
+        "font.family": [_fonte()],
         "font.sans-serif": FONTES,
         "font.size": 9.5,
         "axes.facecolor": t.fundo,

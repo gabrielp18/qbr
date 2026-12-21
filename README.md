@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://pypi.org/project/qbr/"><img alt="versão no PyPI" src="https://img.shields.io/pypi/v/qbr?label=PyPI&color=1E56B8"></a>
   <img alt="Python 3.10 ou mais novo" src="https://img.shields.io/badge/python-3.10%2B-1E56B8?logo=python&logoColor=white">
+  <a href="https://github.com/gabrielp18/qbr/actions/workflows/testes.yml"><img alt="testes no GitHub Actions" src="https://img.shields.io/github/actions/workflow/status/gabrielp18/qbr/testes.yml?branch=main&label=testes"></a>
   <img alt="testes conferidos contra números publicados" src="https://img.shields.io/badge/testes-n%C3%BAmeros%20publicados-1B2A4A">
   <img alt="licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-1B2A4A">
 </p>
@@ -19,6 +20,8 @@
   <a href="https://github.com/gabrielp18/qbr#um-exemplo-com-dado-real"><b>Exemplo</b></a>
   ·
   <a href="https://github.com/gabrielp18/qbr#o-que-tem-em-cada-módulo"><b>Módulos</b></a>
+  ·
+  <a href="https://github.com/gabrielp18/qbr#crédito"><b>Crédito</b></a>
   ·
   <a href="https://github.com/gabrielp18/qbr#gráficos"><b>Gráficos</b></a>
   ·
@@ -38,6 +41,8 @@ O qbr é o pacote Python com as contas que eu repetia em quase todo estudo que p
 A versão 0.1 trouxe as séries do Banco Central (SGS, Focus e PTAX), o calendário de dias úteis na base 252 e as contas do CDI. A versão 0.2 acrescenta os títulos públicos federais, com preço, taxa, fluxos e VNA que batem com o Tesouro Direto e com o Selic, a curva de juro real ajustada aos negócios com NTN-B e os modelos de Vasicek e CIR para o CDI.
 
 A versão 0.3 acrescenta a cada módulo as análises que costumo fazer em cima das contas, um gráfico para cada uma no mesmo estilo dos estudos do site e um notebook de exemplo rodado com dado real.
+
+A versão 0.4 traz o crédito. O pacote passa a ler os dados abertos da CVM (o Informe Mensal dos FIDCs, a carteira dos fundos, a cota diária e o cadastro) e o IF.data do Banco Central, e o módulo `qbr.credito` monta o painel de FIDCs que uso nos modelos do site, com o modelo de Merton, o z-spread, a logística dos modelos de PD e a validação deles por AUC, KS e bootstrap por fundo.
 
 ## Como instalar
 
@@ -67,11 +72,12 @@ A função baixa o CDI diário do Banco Central, confere se não falta nenhum di
 
 | Módulo | Para que serve | Funções principais |
 | --- | --- | --- |
-| [`qbr.dados`](https://github.com/gabrielp18/qbr#dados-públicos) | Baixa dados do Banco Central, do Tesouro e do IBGE e guarda num cache em disco | `sgs`, `focus`, `ptax`, `negociacoes_selic`, `tesouro_direto`, `ipca_indice` |
+| [`qbr.dados`](https://github.com/gabrielp18/qbr#dados-públicos) | Baixa dados do Banco Central, do Tesouro, do IBGE e da CVM e guarda num cache em disco | `sgs`, `focus`, `ptax`, `negociacoes_selic`, `tesouro_direto`, `ipca_indice`, `informe_fidc`, `carteira_fundos`, `informe_diario`, `ifdata` |
 | [`qbr.calendario`](https://github.com/gabrielp18/qbr#calendário-de-dias-úteis) | Conta dias úteis de 2000 a 2099, os mesmos em que o CDI é apurado | `dias_uteis`, `prazo_em_anos`, `somar_dias_uteis`, `dias_uteis_por_mes` |
 | [`qbr.juros`](https://github.com/gabrielp18/qbr#contas-do-cdi) | Acumula o CDI, troca % do CDI por CDI + spread, ajusta a curva de juro real e estima Vasicek e CIR | `cdi_acumulado`, `cdi_por_periodo`, `spread_equivalente`, `curva_ntnb`, `residuos_ntnb`, `vasicek`, `cir` |
 | [`qbr.titulos`](https://github.com/gabrielp18/qbr#títulos-públicos) | Calcula preço, taxa, fluxos, VNA, duration e convexidade de LTN, NTN-F, NTN-B, LFT, Renda+ e Educa+ | `pu`, `taxa`, `fluxos`, `sensibilidade`, `vna_ntnb`, `vna_lft` |
-| [`qbr.graficos`](https://github.com/gabrielp18/qbr#gráficos) | Desenha cada análise no matplotlib, em tema claro ou escuro, com os números em português | `curva`, `leque`, `preco_taxa`, `cdi_por_periodo`, `calendario` |
+| [`qbr.credito`](https://github.com/gabrielp18/qbr#crédito) | Monta o painel de FIDCs da CVM, tira o preço das debêntures da carteira dos fundos e ajusta e valida modelos de PD | `painel_fidc`, `cascata_cotas`, `precos_cda`, `merton`, `zspread`, `ajustar_logit`, `auc`, `bootstrap` |
+| [`qbr.graficos`](https://github.com/gabrielp18/qbr#gráficos) | Desenha cada análise no matplotlib, em tema claro ou escuro, com os números em português | `curva`, `leque`, `preco_taxa`, `roc`, `cascata`, `barras` |
 
 ## Dados públicos
 
@@ -86,6 +92,9 @@ dados.ptax("USD", inicio="2025-01-01")                    # PTAX de compra e de 
 dados.negociacoes_selic("2026-12-01", titulo="NTN-B")     # negócios do dia no Selic, com PU e taxa
 dados.tesouro_direto("2026-12-14", "2026-12-14")          # taxas e PUs do Tesouro Direto no dia
 dados.ipca_indice()                                       # número-índice do IPCA desde 1979
+dados.informe_fidc("2026-10-31", tabela="IV")             # PL de cada FIDC no Informe Mensal da CVM
+dados.carteira_fundos("2026-10-31", bloco=4)              # ações e debêntures na carteira de cada fundo
+dados.ifdata("2026-09-30", relatorio=1)                   # resumo trimestral de cada conglomerado
 ```
 
 - `sgs(serie, inicio=None, fim=None)` devolve uma série do SGS com os valores como o Banco Central publica, com o CDI em % ao dia e o IPCA em % no mês. A série pode ser o código ou um apelido, como `"cdi"`, `"selic_meta"`, `"ipca"` ou `"ptax_venda"`, e a lista de apelidos está em `qbr.dados.SERIES`.
@@ -94,6 +103,10 @@ dados.ipca_indice()                                       # número-índice do I
 - `negociacoes_selic(inicio, fim=None, titulo=None, extragrupo=True)` traz os negócios definitivos com títulos públicos registrados no Selic, uma linha por título, vencimento e data de liquidação, com quantidade, PU mínimo, médio e máximo, taxa e VNA. São os arquivos mensais que o Banco Central publica desde 2003, e o mês fechado fica no cache para sempre.
 - `tesouro_direto(inicio=None, fim=None, titulo=None)` traz as taxas e os PUs de compra e de venda do Tesouro Direto desde 31/12/2004, do arquivo que o Tesouro publica no Tesouro Transparente.
 - `ipca_indice()` traz o número-índice do IPCA da tabela 1737 do IBGE, com o qual o VNA da NTN-B é calculado.
+- `informe_fidc(inicio, fim=None, tabela="I")` traz uma tabela do Informe Mensal dos FIDCs da CVM, de 2013 em diante, com as colunas que se repetem em português (`cnpj` só com os dígitos, `nome`, `data`) e as demais com o nome da CVM. A lista de tabelas está em `TABELAS_FIDC`.
+- `carteira_fundos(mes, bloco=4)` traz a carteira de todos os fundos no fim do mês pela CDA, de 2005 em diante, um bloco de ativos por vez (`BLOCOS_CDA`), ou o PL de cada fundo com `bloco="PL"`.
+- `informe_diario(inicio, fim=None, cnpj=None)` traz cota, patrimônio, captação, resgate e cotistas de cada fundo, dia a dia, desde 2000, e `cadastro_fundos(nivel="classe")` traz o cadastro no formato da Resolução CVM 175.
+- `ifdata(data_base, relatorio=1, tipo=1)` traz um relatório trimestral do IF.data do Banco Central, uma linha por instituição e coluna, com o nome do conglomerado, e `ifdata_cadastro(data_base)` traz segmento prudencial e conglomerado de cada instituição. A lista de relatórios está em `RELATORIOS_IFDATA`.
 
 O cache fica em `~/.cache/qbr`, ou na pasta da variável `QBR_CACHE`. Toda função aceita `cache=False`, e `qbr.dados.limpar_cache()` apaga o que estiver guardado. Nenhuma função raspa site da B3 ou da ANBIMA, porque os termos de uso das duas proíbem coleta automatizada.
 
@@ -108,6 +121,9 @@ O cache fica em `~/.cache/qbr`, ou na pasta da variável `QBR_CACHE`. Toda funç
 - A PTAX de antes de 01/07/1994 está na moeda da época, por isso o histórico padrão começa no Plano Real. A PTAX de fechamento é a média de quatro consultas entre 10h e 13h, então tem uma autocorrelação que a cotação de mercado não tem.
 - No arquivo do Selic, a data é a da liquidação, em geral o dia útil seguinte ao pregão. A NTN-B aparece com três códigos, 760199 para o título inteiro, 760198 para o principal e 760197 para os cupons separados, e só o primeiro serve para a curva. A coluna `vna` é o VNA do último dia 15 na NTN-B e o do próprio dia na LFT.
 - No Tesouro Direto, a compra liquida no dia útil seguinte e a venda no mesmo dia, desde 13/09/2021 (antes, também no dia seguinte). O Tesouro Direto não liquida em 31/12, e a compra do dia 30 cai em janeiro, já depois do cupom da NTN-F. Com essas datas, o PU publicado de LTN e NTN-F sai ao centavo da taxa publicada.
+- A CVM guarda os meses recentes num arquivo por mês e os anos antigos num arquivo por ano, na pasta `HIST`, e as funções procuram nos dois. O fundo pode reenviar o informe e pôr a carteira em sigilo por até 90 dias, então o arquivo de um mês muda por um tempo: o cache guarda o mês para sempre só 180 dias depois do fim dele. O portal pede 10 segundos entre um download e outro, e as funções esperam esse tempo.
+- Uma denominação social com `;` no meio quebra a linha do CSV da CVM em colunas a mais. As funções juntam as partes de novo, com vírgula no lugar do `;`.
+- O IF.data traz os conglomerados com um código próprio (`C00...`), que o cadastro não lista. O `ifdata` dá a eles o nome da instituição líder.
 
 </details>
 
@@ -197,6 +213,31 @@ v.pu(r.iloc[-1], 1265 / 252)          # 568.80 pela LTN de 2032, que o Tesouro D
 - `ajustar_svensson(prazos, fluxos, precos)` ajusta a curva a qualquer conjunto de títulos, numa grade de pares de decaimento, e cai para Nelson-Siegel com menos de sete títulos. O objeto `Svensson` dá a taxa zero, o fator de desconto, a taxa a termo e o preço de um fluxo.
 - `vasicek(r, dt=1/12)` e `cir(r, dt=1/12)` estimam os dois modelos numa série de juro contínuo e devolvem um `ModeloDeJuro`, com meia-vida, média e desvio esperados, PU de título sem cupom e a média de longo prazo implícita num conjunto de preços (`theta_implicito`). `juro_continuo(taxa_diaria)` passa o CDI diário para juro contínuo ao ano. `distribuicao(r0, prazos)` dá os quantis exatos do juro em cada prazo, normal no Vasicek e qui-quadrado não central no CIR, e `simular(r0, anos)` sorteia trajetórias pela transição exata, sem erro de discretização.
 
+## Crédito
+
+O `qbr.credito` junta o que eu refazia em todo estudo de crédito com dado aberto: o painel de FIDCs montado do Informe Mensal da CVM, o preço que os fundos dão a cada debênture, o modelo de Merton, o z-spread, a logística dos modelos de PD e a validação desses modelos.
+
+```python
+from qbr import credito
+
+painel = credito.painel_fidc("2026-10-31")   # uma linha por FIDC, com inadimplência, provisão e subordinação
+universo = credito.universo_fidc(painel)     # 2.885 fundos com R$ 809 bilhões de PL
+credito.resumo_fidc(universo)                # fundos, PL, inadimplência e subordinação por segmento
+
+credito.merton(3.0, 0.80, 10.0, 0.05)        # V = 12,40, σV = 21,2% e PD de 12,7%, o exemplo de Hull
+```
+
+- `painel_fidc(inicio, fim=None)` lê sete tabelas do informe e devolve uma linha por FIDC e mês com ativo, carteira, direitos creditórios, provisão, vencido acima de 90 dias, segmento, crédito judicial, PL de cada cota, subordinação, rentabilidade da sênior e da subordinada, cobertura da provisão e o índice Texas (o vencido acima de 90 dias sobre o que absorve a perda antes da sênior).
+- O informe de out/2026 trocou o rótulo de 403 classes, em 389 fundos, e passou para setor público a carteira de 248 fundos, com o mesmo valor de antes. `corrigir_tipos` devolve a cada classe o tipo do mês anterior pela quantidade de cotas, e `corrigir_setor_publico` devolve a carteira ao segmento de antes. O painel aplica as duas e lê o mês anterior a cada troca, listada em `TROCAS_DE_ROTULO`.
+- `universo_fidc(painel)` fica com os fundos que de fato carregam crédito, o recorte dos modelos do site, e `cascata_cotas(perda, subordinada=, mezanino=, senior=)` divide uma perda da carteira entre as cotas, na ordem em que elas absorvem.
+- `precos_cda(carteira)` tira da CDA o preço que os fundos dão a cada ativo, a mediana entre eles, e `debentures_por_fundo(mes)` soma as debêntures de cada fundo com o PL dele.
+- `merton(valor_acoes, vol_acoes, divida, taxa, prazo=1)` resolve as duas equações de Merton para o valor e a volatilidade dos ativos e dá a distância até o default e a PD. `merton_ingenuo` é a versão de Bharath e Shumway, sem equação a resolver.
+- `zspread(prazos, fluxos, preco, curva)` acha o spread constante sobre uma curva (uma `Svensson`, uma função ou um número) que leva o valor presente dos fluxos ao preço.
+- `ajustar_logit(X, evento, penalidade=1.0)` ajusta a logística com as variáveis padronizadas e penalidade L2, por Newton com passo amortecido, e devolve um `Logit` com `prever` e `recalibrar` (que acerta o nível da PD sem mexer na ordem).
+- `auc`, `ks` e `curva_roc` medem quanto um escore separa os eventos, e `bootstrap(escore, evento, grupos=)` dá o intervalo de confiança sorteando fundos inteiros, o certo quando o mesmo fundo aparece em vários meses.
+
+Preço e taxa de debênture da ANBIMA ou da B3 não entram no pacote, porque os termos de uso das duas proíbem coleta automatizada. As funções de crédito recebem os fluxos e os preços de quem tem acesso a eles.
+
 ## Gráficos
 
 O `qbr.graficos` desenha cada análise no matplotlib, num estilo só. Toda função devolve o `Axes`, aceita `titulo`, `subtitulo`, `fonte`, `ax` e `tema` e escreve os números em português. As cores seguem uma ordem fixa, conferida para que séries vizinhas continuem distintas para quem tem daltonismo, e o tema escuro tem as próprias cores.
@@ -225,10 +266,11 @@ with graficos.tema("escuro"):
 
 | Módulo | Gráficos |
 | --- | --- |
-| `qbr.dados` | `serie` (qualquer série, uma ou várias colunas), `focus` (expectativas por coleta) |
+| `qbr.dados` | `serie` (qualquer série, uma ou várias colunas), `focus` (expectativas por coleta), `barras` (um valor por nome, como os bancos do IF.data) |
 | `qbr.calendario` | `calendario` (dias úteis e feriados de um ano) |
 | `qbr.juros` | `cdi_por_periodo`, `equivalencia_cdi`, `curva`, `componentes_curva`, `historico_curva`, `leque`, `estrutura_modelo` |
 | `qbr.titulos` | `fluxos`, `preco_taxa` |
+| `qbr.credito` | `roc` (curva ROC e AUC de um ou mais escores), `cascata` (perda de cada cota), `dispersao` (dois indicadores por fundo) |
 
 `usar_tema` e `tema` trocam o tema, `salvar` grava em PNG, SVG ou PDF e `Tema` monta um tema com outras cores.
 
@@ -245,6 +287,9 @@ A pasta [`notebooks`](https://github.com/gabrielp18/qbr/tree/main/notebooks) tem
 | [05_curva_ntnb](https://github.com/gabrielp18/qbr/blob/main/notebooks/05_curva_ntnb.ipynb) | Curva de juro real, resíduo de cada NTN-B e a curva de cada pregão |
 | [06_vasicek_cir](https://github.com/gabrielp18/qbr/blob/main/notebooks/06_vasicek_cir.ipynb) | Vasicek e CIR no CDI, distribuição do juro, simulação e preço da LTN |
 | [07_graficos](https://github.com/gabrielp18/qbr/blob/main/notebooks/07_graficos.ipynb) | Temas, arquivos, vários gráficos numa figura e um tema próprio |
+| [08_fundos_cvm](https://github.com/gabrielp18/qbr/blob/main/notebooks/08_fundos_cvm.ipynb) | Cadastro, cota diária, carteira dos fundos e preço das debêntures pela CDA, e o IF.data dos bancos |
+| [09_fidc](https://github.com/gabrielp18/qbr/blob/main/notebooks/09_fidc.ipynb) | Painel de FIDCs, segmentos, correção dos rótulos, subordinação e cascata de perdas |
+| [10_risco_de_credito](https://github.com/gabrielp18/qbr/blob/main/notebooks/10_risco_de_credito.ipynb) | Modelo de PD de FIDC com AUC, KS e bootstrap por fundo, Merton nas cotas e z-spread |
 
 ## Como conferi
 
@@ -264,6 +309,8 @@ Sem rede, os testes usam uma amostra do Tesouro Direto e do Selic que fica na pa
 - O PU das NTN-B, do Renda+ e do Educa+ nas mesmas datas, a no máximo um centavo do publicado com o VNA que as NTN-B Principal do dia embutem. Em 14/12/2026, o VNA que o pacote calcula fica dentro desse intervalo nas duas pontas.
 - O VNA da NTN-B nos dias 15 de agosto a dezembro de 2026, igual ao do Selic.
 - Uma curva de Svensson inventada, recuperada a partir dos preços que ela gera.
+- O exemplo de Merton do livro de Hull, com valor dos ativos de 12,40, volatilidade de 21,23% e PD de 12,7%.
+- A AUC contra a comparação de todos os pares, o KS contra a maior distância entre as acumuladas e a logística contra o gradiente zero da verossimilhança penalizada.
 
 Com `--rede`, os testes conferem também estes números.
 
@@ -274,7 +321,9 @@ Com `--rede`, os testes conferem também estes números.
 - A série do CDI, igual dia a dia à que o notebook 05 do repositório quantitativo-brasil baixou.
 - O CDI diário contra o CDI anualizado da série 4389, com diferença máxima de 0,0002 ponto.
 - A PTAX de fechamento contra a série 1 do SGS em todos os dias de 2025.
-- Os sete notebooks, rodados do começo ao fim.
+- O universo de FIDCs da página de PD de FIDC do site, com 2.885 fundos e R$ 809 bilhões de PL em out/2026, e os 256 fundos com R$ 25,72 bilhões de crédito judicial do artigo [Perda na cota sênior de FIDC](https://gabrielppires.com/artigos/perda-na-cota-senior-de-fidc/).
+- Os 947 fundos com pelo menos R$ 50 milhões e 20% do PL em debêntures em dez/2025, com R$ 599,9 bilhões de debêntures e R$ 1.261 bilhões de PL, pela CDA.
+- Os dez notebooks, rodados do começo ao fim.
 
 ## Licença
 

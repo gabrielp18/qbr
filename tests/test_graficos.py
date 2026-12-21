@@ -162,6 +162,62 @@ def test_preco_taxa(tema):
     assert "Preço e taxa da NTN-B de 08/2050" in textos(ax)
 
 
+def test_barras(tema):
+    s = pd.Series([1259.9, 1119.6, 1412.3], index=["Itaú", "Banco do Brasil", "Caixa"], name="Carteira")
+    ax = G.barras(s, unidade="R$", titulo="Carteira de crédito, em R$ bi")
+    assert "R$ 1.412,3" in textos(ax) and "Carteira de crédito, em R$ bi" in textos(ax)
+    assert [t.get_text() for t in ax.get_yticklabels()] == ["Caixa", "Itaú", "Banco do Brasil"]  # de cima para baixo
+    assert G.barras(s).get_legend() is None and len(G.barras(s, maximo=2).patches) == 2
+    assert [t.get_text() for t in G.barras(s, ordenar=False).get_yticklabels()] == ["Itaú", "Banco do Brasil", "Caixa"]
+    with pytest.raises(ValueError):
+        G.barras(pd.Series(dtype=float))
+
+
+def test_fonte_fica_no_texto(tema):
+    # a fonte do tema vai no próprio texto, e o desenho fora do tema mede o mesmo que o tight_layout mediu
+    longos = pd.Series([3.0, 2.0], index=["UM NOME DE FUNDO BEM COMPRIDO PARA O EIXO", "outro"])
+    ax = G.barras(longos)
+    fig = ax.figure
+    fig.canvas.draw()
+    r = fig.canvas.get_renderer()
+    assert all(t.get_window_extent(r).x0 >= 0 for t in ax.get_yticklabels())
+    assert ax.get_yticklabels()[0].get_fontfamily() == [G._estilo._fonte()]
+
+
+def test_roc(tema):
+    rng = np.random.default_rng(0)
+    s = rng.normal(size=300)
+    y = (rng.random(300) < 1 / (1 + np.exp(-2 * s))).astype(int)
+    ax = G.roc(pd.Series(s, name="escore"), y)
+    auc = qbr.credito.auc(s, y)
+    assert f"AUC de {G.numero(auc, 3)}" in textos(ax) and "Curva ROC" in textos(ax) and ax.get_legend() is None
+    x, v = ax.get_lines()[-1].get_data()
+    assert abs(np.sum(np.diff(x) * (v[1:] + v[:-1]) / 2) - auc) < 1e-9  # a área sob a curva desenhada é a AUC
+    ax = G.roc({"modelo": s, "sorteio": rng.normal(size=300)}, y)
+    assert legenda(ax)[0] == f"modelo (AUC {G.numero(auc, 3)})" and len(legenda(ax)) == 2
+
+
+def test_cascata(tema):
+    ax = G.cascata(subordinada=10, mezanino=10, senior=80)
+    assert legenda(ax) == ["subordinada", "mezanino", "sênior"]
+    assert "a sênior perde a partir de 20,0%" in textos(ax)
+    assert "PL com 10,0% subordinada, 10,0% mezanino e 80,0% sênior" in textos(ax)
+    assert legenda(G.cascata(subordinada=30, senior=70)) == ["subordinada", "sênior"]
+    with pytest.raises(ValueError):
+        G.cascata(subordinada=0, senior=0)
+
+
+def test_dispersao(tema):
+    rng = np.random.default_rng(1)
+    d = pd.DataFrame({"subordinacao": rng.random(200), "inadimplencia_90": rng.random(200) * 0.1,
+                      "segmento": rng.choice(list("abcdefghij"), 200)})
+    d.loc[0, "inadimplencia_90"] = 5.0
+    ax = G.dispersao(d, "subordinacao", "inadimplencia_90", unidade_x="fracao", unidade_y="fracao")
+    assert "200 pontos" in textos(ax) and "fora dos eixos" in textos(ax)
+    ax = G.dispersao(d, "subordinacao", "inadimplencia_90", grupo="segmento", corte=None)
+    assert len(legenda(ax)) == 8 and legenda(ax)[-1] == "outros" and "fora" not in textos(ax)
+
+
 def test_eixo_de_fora_nao_mexe_na_figura():
     fig, (a, b) = plt.subplots(1, 2, figsize=(10, 4))
     G.curva(CURVA, ax=a, fonte="não aparece")

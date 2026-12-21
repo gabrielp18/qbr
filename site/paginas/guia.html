@@ -1,5 +1,5 @@
 <h1>Começar</h1>
-<p class="lede">O qbr junta num lugar só as contas que um analista do mercado brasileiro faz todo dia: baixar as séries do Banco Central, contar dias úteis na base 252, acumular o CDI, precificar títulos públicos e ajustar a curva de juros. Cada conta é uma chamada de função, com as mesmas convenções em todo o pacote.</p>
+<p class="lede">O qbr junta num lugar só as contas que um analista do mercado brasileiro faz todo dia: baixar as séries do Banco Central e os informes da CVM, contar dias úteis na base 252, acumular o CDI, precificar títulos públicos, ajustar a curva de juros e medir o risco de crédito dos FIDCs. Cada conta é uma chamada de função, com as mesmas convenções em todo o pacote.</p>
 <p>Cada função tem um teste que confere o resultado contra o número oficial ou contra um número que já publiquei, então dá para usar o pacote em produção e auditar qualquer conta.</p>
 
 <h2 id="instalar" class="secao">Instalação</h2>
@@ -22,18 +22,20 @@ print(round(1 + a, 4), round(1 + b, 4), round(1e6 * (b - a)))</pre><div class="s
 <p>Os prazos contam dias úteis na base 252, de <code>inicio</code> (inclusive) a <code>fim</code> (exclusive), que é a convenção do fator DI e do preço dos títulos públicos. O calendário vai de 2000 a 2099, e as funções recusam datas fora dessa faixa, porque antes de 2000 o mercado fechou em dias que não seguem regra.</p>
 <p>O <code>qbr.dados</code> baixa da fonte, na máquina de quem usa, e guarda a resposta em <code>~/.cache/qbr</code> por 12 horas, ou na pasta da variável <code>QBR_CACHE</code>. Toda função aceita <code>cache=False</code>, e <a href="{{raiz}}referencia/dados/#limpar_cache"><code>limpar_cache()</code></a> apaga o que estiver guardado. Nenhuma função raspa site da B3 ou da ANBIMA, porque os termos de uso das duas proíbem coleta automatizada.</p>
 
-<h2 id="modulos" class="secao">Os quatro módulos</h2>
+<h2 id="modulos" class="secao">Os módulos</h2>
 <div class="tabela"><table>
   <thead><tr><th>Módulo</th><th>Para que serve</th></tr></thead>
   <tbody>
-    <tr><td><a href="{{raiz}}referencia/dados/"><code>qbr.dados</code></a></td><td>Baixa dados do Banco Central, do Tesouro e do IBGE e guarda num cache em disco.</td></tr>
+    <tr><td><a href="{{raiz}}referencia/dados/"><code>qbr.dados</code></a></td><td>Baixa dados do Banco Central, do Tesouro, do IBGE e da CVM e guarda num cache em disco.</td></tr>
     <tr><td><a href="{{raiz}}referencia/calendario/"><code>qbr.calendario</code></a></td><td>Conta dias úteis de 2000 a 2099, os mesmos em que o CDI é apurado, com o calendário de antes ou depois da lei do 20 de novembro.</td></tr>
     <tr><td><a href="{{raiz}}referencia/juros/"><code>qbr.juros</code></a></td><td>Acumula o CDI, troca % do CDI por CDI + spread, ajusta a curva de juro real e estima Vasicek e CIR.</td></tr>
     <tr><td><a href="{{raiz}}referencia/titulos/"><code>qbr.titulos</code></a></td><td>Calcula preço, taxa, fluxos, VNA e duration de LTN, NTN-F, NTN-B, LFT, Renda+ e Educa+.</td></tr>
+    <tr><td><a href="{{raiz}}referencia/credito/"><code>qbr.credito</code></a></td><td>Monta o painel de FIDCs do Informe Mensal da CVM, tira o preço das debêntures da carteira dos fundos e ajusta e valida modelos de PD, com Merton e z-spread.</td></tr>
+    <tr><td><a href="{{raiz}}referencia/graficos/"><code>qbr.graficos</code></a></td><td>Desenha o resultado dos outros módulos num estilo só, em tema claro ou escuro. Instala com <code>pip install "qbr[graficos]"</code>.</td></tr>
   </tbody>
 </table></div>
 
-<h2 id="mais-exemplos" class="secao">Mais três exemplos</h2>
+<h2 id="mais-exemplos" class="secao">Mais quatro exemplos</h2>
 <p>O preço de um título do Tesouro sai com os arredondamentos da metodologia oficial, e por isso bate ao centavo com o que o Tesouro Direto publica.</p>
 <div class="codigo"><pre class="py">from qbr import titulos
 
@@ -47,4 +49,10 @@ calendario.dias_uteis("2023-06-01", "2029-01-01", vigente_em="2023-06-01")</pre>
 
 c = juros.curva_ntnb("2026-12-03")
 round(c.taxa(12.0), 4)</pre><div class="saida">0.0729</div></div>
+<p>O painel de FIDCs sai do Informe Mensal da CVM, uma linha por fundo, com inadimplência, provisão, subordinação e o PL de cada cota. Em out/2026, o universo do <a href="https://gabrielppires.com/modelos/pd-fidc/">modelo de PD de FIDC</a> tinha 2.885 fundos com R$ 809 bilhões de PL.</p>
+<div class="codigo"><pre class="py">from qbr import credito
+
+painel = credito.painel_fidc("2026-10-31")
+universo = credito.universo_fidc(painel)
+len(universo), round(float(universo["pl"].sum()) / 1e9)</pre><div class="saida">(2885, 809)</div></div>
 <p>Cada função está descrita na <a href="{{raiz}}referencia/">referência</a>, com o número publicado contra o qual foi conferida.</p>

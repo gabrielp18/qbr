@@ -1,0 +1,47 @@
+# Roda os testes a cada push no main e a cada pull request, sem rede, do Python 3.10 ao 3.14.
+# Toda segunda-feira (e quando for disparado à mão) roda também os testes com --rede, que baixam o dado
+# do Banco Central, do Tesouro, do IBGE e da CVM e rodam os notebooks, para uma mudança na fonte
+# aparecer aqui antes de aparecer para quem usa o pacote.
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 9 * * 1"  # segunda-feira, 6h em Brasília
+  workflow_dispatch:
+
+jobs:
+  testes:
+    name: Python ${{ matrix.python }}
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install ".[teste]"
+      - run: python -m pytest -q
+
+  fontes:
+    name: Fontes de dado e notebooks (--rede)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install ".[teste,notebooks]"
+      - run: python -m pytest -q --rede

@@ -15,6 +15,8 @@ pytest --rede</pre></div>
   <li>O PU das NTN-B, do Renda+ e do Educa+ nas mesmas datas, a no máximo um centavo do publicado com o VNA que as NTN-B Principal do dia embutem. Em 14/12/2026, o VNA que o pacote calcula fica dentro desse intervalo nas duas pontas.</li>
   <li>O VNA da NTN-B nos dias 15 de agosto a dezembro de 2026, igual ao do Selic.</li>
   <li>Uma curva de Svensson inventada, recuperada a partir dos preços que ela gera.</li>
+  <li>O exemplo de Merton do livro de Hull, com valor dos ativos de 12,40, volatilidade dos ativos de 21,23% e PD de 12,7%, e o z-spread contra uma curva plana, igual à conta fechada.</li>
+  <li>A AUC contra a comparação de todos os pares, o KS contra a maior distância entre as acumuladas e a logística contra o gradiente zero da verossimilhança penalizada.</li>
 </ul>
 
 <h2 id="com-rede" class="secao">O que os testes com rede conferem</h2>
@@ -27,6 +29,8 @@ pytest --rede</pre></div>
   <li>O CDI diário contra o CDI anualizado da série 4389, com diferença máxima de 0,0002 ponto.</li>
   <li>A PTAX de fechamento contra a série 1 do SGS em todos os dias de 2025.</li>
   <li>Os dias com CDI no SGS de 2000 a 2026, exatamente iguais aos dias úteis do calendário.</li>
+  <li>O universo da página do <a href="https://gabrielppires.com/modelos/pd-fidc/">modelo de PD de FIDC</a>, com 2.885 fundos e R$ 809 bilhões de PL em out/2026, e os 256 fundos com R$ 25,72 bilhões de crédito judicial do artigo <a href="https://gabrielppires.com/artigos/perda-na-cota-senior-de-fidc/">Quem perde num FIDC?</a>, os dois montados do Informe Mensal da CVM.</li>
+  <li>Os 947 fundos com pelo menos R$ 50 milhões e 20% do PL em debêntures em dez/2025, com R$ 599,9 bilhões de debêntures e R$ 1.261 bilhões de PL, do artigo <a href="https://gabrielppires.com/artigos/basileia-cauda-fundos-credito/">Basileia diz 3,5%. O fundo de crédito mediano perde 13,4% na cauda</a>, pela carteira dos fundos na CDA.</li>
 </ul>
 
 <h2 id="na-referencia" class="secao">Onde isso aparece na referência</h2>

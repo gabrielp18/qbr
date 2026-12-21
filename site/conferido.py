@@ -7,6 +7,9 @@ teste e o nome do teste. Só entra aqui o que um teste do repositório confere d
 ARTIGO_CDI = "https://gabrielppires.com/artigos/percentual-do-cdi-contra-cdi-mais/"
 ARTIGO_MEDIA = "https://gabrielppires.com/artigos/cdi-volta-a-media-e-o-preco-da-ltn/"
 ARTIGO_PREVIC = "https://gabrielppires.com/artigos/regua-da-previc-sobe-em-2027/"
+ARTIGO_SENIOR = "https://gabrielppires.com/artigos/perda-na-cota-senior-de-fidc/"
+ARTIGO_BASILEIA = "https://gabrielppires.com/artigos/basileia-cauda-fundos-credito/"
+MODELO_PD = "https://gabrielppires.com/modelos/pd-fidc/"
 
 CONFERIDO = {
     "dados.sgs": [
@@ -20,6 +23,22 @@ CONFERIDO = {
     "dados.ipca_indice": [
         ("O número-índice da tabela 1737 do IBGE refaz a variação mensal do IPCA publicada no SGS.",
          "test_bcb.py", "test_indice_do_ipca_bate_com_a_variacao_do_sgs"),
+    ],
+    "dados.informe_fidc": [
+        (f'O informe de out/2026 refaz os 2.885 FIDCs com R$ 809 bilhões de PL do <a href="{MODELO_PD}">modelo '
+         "de PD de FIDC</a>.",
+         "test_credito.py", "test_universo_de_fidcs_de_out_2026_do_site"),
+    ],
+    "dados.carteira_fundos": [
+        (f"A carteira de dez/2025 refaz os 947 fundos com pelo menos R$ 50 milhões e 20% do PL em debêntures do "
+         f'artigo <a href="{ARTIGO_BASILEIA}">Basileia diz 3,5%. O fundo de crédito mediano perde 13,4% na '
+         "cauda</a>.",
+         "test_credito.py", "test_fundos_de_debenture_de_dez_2025_do_artigo"),
+    ],
+    "dados.ifdata": [
+        ("Pelo ativo total de jun/2026, os cinco maiores conglomerados são Itaú, Banco do Brasil, Caixa, "
+         "Bradesco e Santander, e o índice de Basileia mediano passa de 10%.",
+         "test_credito.py", "test_ifdata_resumo_dos_conglomerados"),
     ],
     "calendario.dias_uteis": [
         ("De 2000 a 2026, os dias com CDI na série 12 do SGS são exatamente os dias úteis do calendário.",
@@ -83,6 +102,47 @@ CONFERIDO = {
          "test_titulos.py", "test_vna_do_dia_15_e_o_oficial_do_selic"),
         ("Entre dois dias 15, o VNA bate com o que os preços do Tesouro Direto embutem.",
          "test_titulos.py", "test_vna_entre_dois_dias_15_bate_com_o_tesouro_direto"),
+    ],
+    "credito.universo_fidc": [
+        (f'Os 2.885 FIDCs com R$ 809 bilhões de PL em out/2026 da página do <a href="{MODELO_PD}">modelo de PD '
+         "de FIDC</a>.",
+         "test_credito.py", "test_universo_de_fidcs_de_out_2026_do_site"),
+    ],
+    "credito.painel_fidc": [
+        (f'Os 256 FIDCs com R$ 25,72 bilhões de crédito judicial em out/2026 do artigo <a href="{ARTIGO_SENIOR}">'
+         "Quem perde num FIDC?</a>",
+         "test_credito.py", "test_credito_judicial_de_out_2026_do_artigo"),
+    ],
+    "credito.debentures_por_fundo": [
+        ("Os 947 fundos com pelo menos R$ 50 milhões e 20% do PL em debêntures em dez/2025, com R$ 599,9 bilhões "
+         f'em debêntures e R$ 1.261 bilhões de PL, do <a href="{ARTIGO_BASILEIA}">artigo sobre Basileia e a cauda '
+         "dos fundos de crédito</a>.",
+         "test_credito.py", "test_fundos_de_debenture_de_dez_2025_do_artigo"),
+    ],
+    "credito.merton": [
+        ("O exemplo do livro de Hull, com valor dos ativos de 12,40, volatilidade dos ativos de 21,23% e PD de "
+         "12,7%.",
+         "test_credito.py", "test_merton_no_exemplo_de_hull"),
+    ],
+    "credito.zspread": [
+        ("Contra uma curva plana de 10%, o z-spread de um título a 13% é 1,13/1,10 − 1, a conta fechada, e "
+         "contra a curva que gerou o preço ele é zero.",
+         "test_credito.py", "test_zspread_com_curva_plana"),
+    ],
+    "credito.ajustar_logit": [
+        ("O gradiente da verossimilhança penalizada fica em zero no ajuste, com e sem penalidade.",
+         "test_credito.py", "test_logit_zera_o_gradiente_da_verossimilhanca_penalizada"),
+        ("Sem penalidade e com amostra grande, o ajuste devolve os coeficientes que geraram os dados.",
+         "test_credito.py", "test_logit_sem_penalidade_acha_os_coeficientes_do_gerador"),
+    ],
+    "credito.auc": [
+        ("A AUC é igual à fração dos pares de evento e não evento em ordem certa, contando empate como meio, "
+         "comparando todos os pares um a um.",
+         "test_credito.py", "test_auc_igual_a_comparar_todos_os_pares"),
+    ],
+    "credito.ks": [
+        ("O KS é igual à maior distância entre as distribuições acumuladas dos dois grupos.",
+         "test_credito.py", "test_ks_igual_a_maior_distancia_entre_acumuladas"),
     ],
     "titulos.vna_lft": [
         ("O VNA é igual ao publicado nos negócios do Selic.",

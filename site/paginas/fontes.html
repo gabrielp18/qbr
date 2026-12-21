@@ -35,5 +35,24 @@
 </ul>
 <p>Com essas datas, o PU publicado de LTN e NTN-F sai ao centavo da taxa publicada, e a conta está em <a href="{{raiz}}referencia/titulos/#pu"><code>titulos.pu</code></a>.</p>
 
+<h2 id="cvm" class="secao">CVM</h2>
+<ul>
+  <li>O portal de dados abertos guarda os meses recentes num arquivo por mês e os anos antigos num arquivo por ano, na pasta <code>HIST</code>. O <a href="{{raiz}}referencia/dados/#informe_fidc"><code>informe_fidc</code></a> e as outras funções da CVM procuram nos dois.</li>
+  <li>O fundo pode reenviar o informe, e a carteira pode ficar em sigilo por até 90 dias, então o arquivo de um mês muda por um tempo. O cache guarda o mês por 24 horas e, a partir de 180 dias depois do fim dele, para sempre.</li>
+  <li>O portal pede 10 segundos entre um download e outro, e as funções esperam esse tempo. A primeira leitura de um painel de três anos leva alguns minutos.</li>
+  <li>Uma denominação social com ponto e vírgula no meio quebra a linha do CSV em colunas a mais. As funções juntam as partes de novo, com vírgula no lugar.</li>
+  <li>O CNPJ vem com pontuação em umas tabelas e sem ela em outras, e toda coluna de CNPJ sai só com os dígitos.</li>
+  <li>O informe de out/2026, republicado em 14/11/2026, trocou o rótulo de 403 classes, em 389 fundos, e passou para setor público a carteira de 248 fundos, com o mesmo valor de antes. O <a href="{{raiz}}referencia/credito/#painel_fidc"><code>painel_fidc</code></a> desfaz as duas trocas com <a href="{{raiz}}referencia/credito/#corrigir_tipos"><code>corrigir_tipos</code></a> e <a href="{{raiz}}referencia/credito/#corrigir_setor_publico"><code>corrigir_setor_publico</code></a>.</li>
+  <li>Uma rentabilidade de cota abaixo de -100% no mês é erro de preenchimento, porque a cota não perde mais que o próprio valor, e fica fora do painel.</li>
+</ul>
+
+<h2 id="ifdata" class="secao">IF.data do Banco Central</h2>
+<ul>
+  <li>A data-base é sempre um fim de trimestre, e o <a href="{{raiz}}referencia/dados/#ifdata"><code>ifdata</code></a> recusa os outros meses.</li>
+  <li>Os conglomerados vêm com um código próprio, que começa com <code>C</code> e não está no cadastro de instituições. O <code>ifdata</code> dá a cada um o nome da instituição líder.</li>
+  <li>Os relatórios de capital (5), de crédito por indexador (7) e por modalidade e prazo (11 e 13) só existem para os conglomerados prudenciais, o tipo 1.</li>
+  <li>Os saldos vêm em reais e os índices, como o de Basileia, em fração.</li>
+</ul>
+
 <h2 id="b3-anbima" class="secao">B3 e ANBIMA</h2>
-<p>Nenhuma função raspa site da B3 ou da ANBIMA, porque os termos de uso das duas proíbem coleta automatizada. Onde o mercado usa um número da ANBIMA, como a projeção de IPCA no VNA da NTN-B, a função aceita o número como argumento e, sem ele, usa a melhor alternativa pública, que vem descrita na própria função.</p>
+<p>Nenhuma função raspa site da B3 ou da ANBIMA, porque os termos de uso das duas proíbem coleta automatizada. Onde o mercado usa um número da ANBIMA, como a projeção de IPCA no VNA da NTN-B, a função aceita o número como argumento e, sem ele, usa a melhor alternativa pública, que vem descrita na própria função. Preço e taxa de debênture também ficam de fora, e as funções de crédito recebem os fluxos e o preço de quem tem acesso a eles.</p>

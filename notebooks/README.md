@@ -1,6 +1,6 @@
 # Notebooks de exemplo
 
-Cada notebook mostra um módulo do qbr com dado público baixado na hora, do Banco Central, do Tesouro Nacional e do IBGE. Os arquivos estão salvos com as saídas de 20/12/2026, e dá para ler direto no GitHub sem rodar nada.
+Cada notebook mostra um módulo do qbr com dado público baixado na hora, do Banco Central, do Tesouro Nacional, do IBGE e da CVM. Os arquivos estão salvos com as saídas de 20/12/2026, e dá para ler direto no GitHub sem rodar nada.
 
 | Notebook | O que mostra |
 | --- | --- |
@@ -11,6 +11,9 @@ Cada notebook mostra um módulo do qbr com dado público baixado na hora, do Ban
 | [05_curva_ntnb](05_curva_ntnb.ipynb) | Curva de juro real das NTN-B no Selic, resíduo de cada título, parcelas da curva de Svensson e a curva de cada pregão |
 | [06_vasicek_cir](06_vasicek_cir.ipynb) | Vasicek e CIR estimados no CDI, distribuição do juro à frente, trajetórias sorteadas, preço da LTN e a média implícita no mercado |
 | [07_graficos](07_graficos.ipynb) | Os dois temas, gravar em arquivo, vários gráficos numa figura, desenhar por cima e um tema próprio |
+| [08_fundos_cvm](08_fundos_cvm.ipynb) | Cadastro de fundos, cota diária contra o CDI, carteira dos fundos e preço das debêntures pela CDA, Informe Mensal dos FIDCs e o IF.data dos bancos |
+| [09_fidc](09_fidc.ipynb) | Painel de FIDCs, universo dos modelos, segmentos, correção dos rótulos de out/2026, subordinação, cascata de perdas e um teste de perda na sênior |
+| [10_risco_de_credito](10_risco_de_credito.ipynb) | Modelo de PD de FIDC fora da amostra, com AUC, KS, curva ROC, bootstrap por fundo e recalibração, Merton nas cotas e z-spread dos prefixados |
 
 ## Para rodar
 
@@ -19,6 +22,6 @@ pip install "qbr[graficos]" jupyterlab
 jupyter lab
 ```
 
-A primeira execução baixa os dados e guarda num cache em `~/.cache/qbr` (ou na pasta da variável `QBR_CACHE`), e as seguintes leem do disco. Os números mudam conforme as fontes publicam dado novo, e por isso os notebooks fixam as datas dos exemplos, como o pregão de 17/12/2026 na curva.
+A primeira execução baixa os dados e guarda num cache em `~/.cache/qbr` (ou na pasta da variável `QBR_CACHE`), e as seguintes leem do disco. Os notebooks de crédito baixam dezenas de arquivos da CVM, que pede 10 segundos entre um download e outro, e a primeira execução do `10_risco_de_credito` leva alguns minutos. Os números mudam conforme as fontes publicam dado novo, e por isso os notebooks fixam as datas dos exemplos, como o pregão de 17/12/2026 na curva.
 
 Para rodar todos de uma vez e salvar as saídas, como se faz antes de subir uma mudança, use `python notebooks/rodar.py` com `pip install -e ".[notebooks]"`.
